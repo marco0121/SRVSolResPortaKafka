@@ -1,0 +1,134 @@
+buildscript {
+    repositories {
+        maven {
+          url 'https://artifactory.colaboracionsimba.net/artifactory/virtual-devsecops-gradle'
+          credentials{
+            username 'devsecopsbuild'
+            password  'AP2qR5YchhAWhrxufswGS6cqUe5nh4QHTGnuWW'
+          }
+      }
+    }
+}
+
+apply plugin: 'maven-publish'
+apply plugin: 'java'
+apply plugin: 'jacoco'
+apply plugin: 'eclipse'
+
+group = 'com.baz.captacion.jobs'
+version = ''
+
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+sourceCompatibility = '1.8'
+
+repositories {
+    maven { 
+          url 'https://artifactory.colaboracionsimba.net/artifactory/virtual-devsecops-gradle'
+          credentials{
+            username 'devsecopsbuild'
+            password  'AP2qR5YchhAWhrxufswGS6cqUe5nh4QHTGnuWW'
+          }
+        metadataSources {
+            mavenPom()
+            artifact()
+        }
+    }
+    flatDir {
+       dirs 'C:\\libs'
+   }
+}
+
+jar{
+    duplicatesStrategy = 'exclude'
+   	from sourceSets.main.output
+    
+    manifest {
+    	attributes 'Main-Class': 'com.baz.captacion.jobs.reportedashsolicporta.main.ReporteDashSolicPortaInit'
+    }
+    
+    dependsOn configurations.runtimeClasspath
+    from {
+        configurations.runtimeClasspath.findAll { it.name.endsWith('jar') }.collect { zipTree(it) }
+    }
+}
+
+dependencies{    
+    //#### Librerias internas ####
+    implementation group: 'com.bancoazteca.captacion', name: 'Logueo', version: '0.0.3'
+    implementation group: 'com.bancoazteca.captacion', name: 'ConexionBaseDatos', version: '0.0.2'
+    implementation group: 'org.apache.logging.log4j', name: 'log4j-core', version: '2.17.1'
+    implementation group: 'com.sun.mail', name: 'jakarta.mail', version: '2.0.1'
+    implementation group: 'com.oracle.database.jdbc', name: 'ojdbc8', version: '21.4.0.0'
+    implementation group: 'org.apache.commons', name: 'commons-lang3', version: '3.12.0'
+    
+    // Dependencias de JUnit 5 para aplicaciones sin Spring Boot
+    testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter-engine', version: '5.9.2'
+    testImplementation group: 'org.junit.platform', name: 'junit-platform-launcher', version: '1.9.3'
+    testImplementation group: 'org.junit.platform', name: 'junit-platform-engine', version: '1.9.3' 
+    
+    // https://mvnrepository.com/artifact/org.apache.kafka/kafka-clients
+	implementation 'org.apache.kafka:kafka-clients:3.4.0'
+	implementation 'org.apache.avro:avro:1.11.0'
+	implementation 'org.json:json:20220924'
+	implementation 'com.google.code.gson:gson:2.10.1'
+	implementation 'com.googlecode.json-simple:json-simple:1.1.1'
+	implementation 'org.apache.logging.log4j:log4j-api:2.17.1'
+	implementation 'org.apache.logging.log4j:log4j-core:2.17.1'
+	implementation 'org.apache.logging.log4j:log4j-slf4j-impl:2.17.1'
+	// Fin Dependencias de Apache Kafka 
+	
+	// https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-annotations
+  	implementation group: 'com.fasterxml.jackson.core', name: 'jackson-annotations', version: '2.17.1'
+
+  	// https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-core
+  	implementation group: 'com.fasterxml.jackson.core', name: 'jackson-core', version: '2.17.1'
+  
+    // https://mvnrepository.com/artifact/com.fasterxml.jackson.module/jackson-module-parameter-names
+    implementation group: 'com.fasterxml.jackson.module', name: 'jackson-module-parameter-names', version: '2.17.0' 		
+    
+    // Dependencias del framework Mockito para crear pruebas unitarias
+	testImplementation group: 'org.mockito', name: 'mockito-core', version: '4.5.1'
+    testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter', version: '5.8.2'
+    testImplementation group: 'org.mockito', name: 'mockito-junit-jupiter', version: '4.5.1'
+    // Para simular metodos estaticos
+    testImplementation group: 'org.mockito', name: 'mockito-inline', version: '2.7.21'
+    implementation group: 'net.bytebuddy', name: 'byte-buddy', version: '1.14.5'
+    testImplementation group: 'net.bytebuddy', name: 'byte-buddy-agent', version: '1.14.5'
+    // Dependencias de Junit 5
+	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.2'
+	implementation 'org.apiguardian:apiguardian-api:1.1.2'
+	implementation 'org.junit.platform:junit-platform-commons:1.9.2'
+	implementation 'org.opentest4j:opentest4j:1.2.0'
+}
+
+configurations.all {
+	exclude group: 'org.springframework.boot', module:'spring-boot-starter-logging'
+}
+
+publishing {
+    publications {
+        mavenWeb(MavenPublication) {
+            groupId 'com.baz.captacion.jobs'
+            artifactId 'SRVSolResPortaKafka'
+            version '0.0.1'
+            from components.java
+        }
+    }
+}
+
+test {
+	useJUnitPlatform()
+	testLogging {
+		events "passed", "skipped", "failed"
+	}
+}
+
+jacocoTestReport {
+    reports{
+        html.enabled = true
+        xml.enabled = true
+        csv.enabled = false
+        html.outputLocation = layout.buildDirectory.dir('jacocoHtml')
+    }
+}
+test.finalizedBy jacocoTestReport

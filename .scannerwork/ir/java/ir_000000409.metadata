@@ -1,0 +1,12 @@
+com.baz.captacion.jobs.portabilidad.ctrl.CargaSolicitudesPortaCtrl#manejarError(Ljava/lang/Exception;)Ljava/lang/String;
+false
+670c07b1583666116d8f5cfb8cbceb8f
+com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons#escribirMensajeEnLog(Ljava/lang/String;)V
+com.baz.captacion.jobs.portabilidad.ctrl.CargaSolicitudesPortaCtrl#obtenerException(Ljava/lang/String;)Ljava/lang/String;
+java.io.PrintWriter#<init>(Ljava/io/Writer;)V
+java.io.PrintWriter#instance-init#
+java.io.StringWriter#<init>()V
+java.io.StringWriter#instance-init#
+==
+printStackTrace java.lang.Throwable#printStackTrace(Ljava/io/PrintWriter;)V
+toString java.io.StringWriter#toString()Ljava/lang/String;

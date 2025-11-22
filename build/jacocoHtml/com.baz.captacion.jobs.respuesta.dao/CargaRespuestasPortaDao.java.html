@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CargaRespuestasPortaDao.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SRVSolResPortaKafka</a> &gt; <a href="index.source.html" class="el_package">com.baz.captacion.jobs.respuesta.dao</a> &gt; <span class="el_source">CargaRespuestasPortaDao.java</span></div><h1>CargaRespuestasPortaDao.java</h1><pre class="source lang-java linenums">package com.baz.captacion.jobs.respuesta.dao;
+
+import java.sql.Array;
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import com.baz.adn.configuracion.Propiedades;
+import com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons;
+import com.baz.captacion.jobs.respuesta.utils.Constantes;
+import com.baz.captacion.jobs.respuesta.utils.EntResponseBD;
+import com.baz.captacion.jobs.respuesta.utils.Response;
+import com.baz.captacion.jobs.respuesta.utils.UtilidadesBD;
+
+public class CargaRespuestasPortaDao {
+
+<span class="nc" id="L24">    private static final Logger LOGGER = Logger.getLogger(CargaRespuestasPortaDao.class.getName());</span>
+    private static final String CO = &quot;PA_CODIGOOPERACION&quot;;
+    private static final String MENSAJE = &quot;PA_MENSAJE&quot;;
+
+    /**
+     *
+     * Descripcion del metodo: Constructor vacio para instanciar la clase
+     *
+     */
+    private CargaRespuestasPortaDao() {
+        super();
+    }
+
+    /**
+     *
+     * Descripcion del metodo: Inserta un array de SQL.
+     *
+     * @author 10050796
+     *
+     * @param sqlArray : Array
+     * @param conexionBd : Connection
+     * @param cadenaDefinicionSp : String
+     *
+     * @return EntResponseBD : reportepotabilidad.utils.EntResponseBD
+     *
+     */
+    public static EntResponseBD insertarArraySql(Array sqlArray, Connection conexionBd,
+                                                 String cadenaDefinicionSp, String nombreArchivo) {
+<span class="nc" id="L52">        EntResponseBD response = new EntResponseBD();</span>
+<span class="nc" id="L53">        CallableStatement cs = null;</span>
+        try {
+            // Preparar la llamada del SP
+<span class="nc" id="L56">            cs = conexionBd.prepareCall(cadenaDefinicionSp);</span>
+<span class="nc" id="L57">            cs.setObject(&quot;PA_TYPTBLARRAY&quot;, sqlArray, Types.ARRAY);</span>
+<span class="nc" id="L58">            cs.registerOutParameter(CO, Types.INTEGER);</span>
+<span class="nc" id="L59">            cs.registerOutParameter(MENSAJE, Types.VARCHAR);</span>
+<span class="nc" id="L60">            cs.registerOutParameter(&quot;PA_REG_INSERTADOS&quot;, Types.INTEGER);</span>
+<span class="nc" id="L61">            cs.registerOutParameter(&quot;PA_REG_FALLIDOS&quot;, Types.INTEGER);</span>
+<span class="nc" id="L62">            cs.execute();</span>
+            // Llenar objeto response con las variables OUT que devuelve el SP
+<span class="nc" id="L64">            response = new EntResponseBD(</span>
+                    nombreArchivo,
+<span class="nc" id="L66">                    cs.getInt(CO),</span>
+<span class="nc" id="L67">                    cs.getString(MENSAJE),</span>
+<span class="nc" id="L68">                    cs.getInt(&quot;PA_REG_INSERTADOS&quot;),</span>
+<span class="nc" id="L69">                    cs.getInt(&quot;PA_REG_FALLIDOS&quot;));</span>
+        }
+<span class="nc" id="L71">        catch (SQLException e) {</span>
+<span class="nc" id="L72">            String mensaje = &quot;OcurriÃ³ un problema al ejecutar el CallableStatement del SP: &quot; + e.getMessage();</span>
+<span class="nc" id="L73">            UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+<span class="nc" id="L74">            response = new EntResponseBD(nombreArchivo, Constantes.CERO,</span>
+<span class="nc" id="L75">                    &quot;OcurriÃ³ un problema al ejecutar el CallableStatement del SP: &quot; + e.getMessage(), 0, 0);</span>
+<span class="nc" id="L76">            LOGGER.log(Level.WARNING, &quot;OcurriÃ³ un problema al ejecutar el CallableStatement del SP: {0}&quot;, e.getMessage());</span>
+        }
+        finally {
+<span class="nc" id="L79">            UtilidadesBD.cerrarCallableStatement(cs, null);</span>
+        }
+<span class="nc" id="L81">        return response;</span>
+    }
+
+    /**
+     *
+     * Descripcion del metodo: Trunca tabla temporal.
+     *
+     * @author 10050796
+     *
+     * @param claveSp : String
+     *
+     * @return Response : commons.model.Response
+     *
+     */
+    public static Response truncarTabla(String claveSp) {
+<span class="nc" id="L96">        Response response = new Response();</span>
+<span class="nc" id="L97">        Propiedades properties = new Propiedades();</span>
+<span class="nc" id="L98">        CallableStatement cs = null;</span>
+<span class="nc" id="L99">        Connection conexion = null;</span>
+<span class="nc" id="L100">        String cadenaConexionBD = null;</span>
+<span class="nc" id="L101">        String usuarioBD = null;</span>
+<span class="nc" id="L102">        String contraseniaBD = null;</span>
+<span class="nc" id="L103">        String sp = null;</span>
+        try {
+<span class="nc" id="L105">            cadenaConexionBD = properties.obtenValorParametro(</span>
+                    Constantes.PROPERTIES_SECCION_BASE_DATOS,
+                    Constantes.CONEXIONBD);
+<span class="nc" id="L108">            usuarioBD = properties.obtenValorParametro(</span>
+                    Constantes.PROPERTIES_SECCION_BASE_DATOS,
+                    Constantes.USUARIOBD);
+<span class="nc" id="L111">            contraseniaBD = properties.obtenValorParametro(</span>
+                    Constantes.PROPERTIES_SECCION_BASE_DATOS,
+                    Constantes.CONTRASENIABD);
+<span class="nc" id="L114">            sp = properties.obtenValorParametro(</span>
+                    Constantes.PROPERTIES_SECCION_BASE_DATOS, claveSp);
+        }
+<span class="nc" id="L117">        catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L118">            String mensajeError = &quot;OcurriÃ³ un problema al obtener propiedades de conexion a base de datos: &quot; + e.getMessage();</span>
+<span class="nc" id="L119">            UtilidadesCommons.escribirMensajeEnLog(mensajeError);</span>
+<span class="nc" id="L120">        }</span>
+        try {
+<span class="nc" id="L122">            conexion = DriverManager.getConnection(cadenaConexionBD, usuarioBD, contraseniaBD);</span>
+<span class="nc" id="L123">            cs = conexion.prepareCall(sp);</span>
+<span class="nc" id="L124">            cs.registerOutParameter(CO, Types.INTEGER);</span>
+<span class="nc" id="L125">            cs.registerOutParameter(MENSAJE, Types.VARCHAR);</span>
+<span class="nc" id="L126">            cs.execute();</span>
+<span class="nc" id="L127">            int codigoOperacion = cs.getInt(CO);</span>
+<span class="nc" id="L128">            String mensaje = cs.getString(MENSAJE);</span>
+<span class="nc" id="L129">            response = new Response(codigoOperacion, mensaje);</span>
+        }
+<span class="nc" id="L131">        catch (SQLException e) {</span>
+<span class="nc" id="L132">            String mensajeError = &quot;OcurriÃ³ un problema al ejecutar truncar tabla: &quot; + e.getMessage();</span>
+<span class="nc" id="L133">            UtilidadesCommons.escribirMensajeEnLog(mensajeError);</span>
+<span class="nc" id="L134">            LOGGER.log(Level.WARNING, mensajeError, e);</span>
+<span class="nc" id="L135">            response = new Response(Constantes.CERO, mensajeError);</span>
+        }
+        finally {
+<span class="nc" id="L138">            UtilidadesBD.cerrarCallableStatement(cs, null);</span>
+<span class="nc" id="L139">            UtilidadesBD.cerrarConexionBd(conexion, &quot;&quot;);</span>
+        }
+<span class="nc" id="L141">        return response;</span>
+    }
+
+    /**
+     *
+     * Descripcion del metodo: Trunca tabla temporal.
+     *
+     * @author 10050796
+     *
+     * @param claveSp : String
+     *
+     * @return Response : commons.model.Response
+     *
+     */
+    public static EntResponseBD realizarMerge(String claveSp) {
+<span class="nc" id="L156">        EntResponseBD response = new EntResponseBD();</span>
+<span class="nc" id="L157">        Propiedades properties = new Propiedades();</span>
+<span class="nc" id="L158">        CallableStatement cs = null;</span>
+<span class="nc" id="L159">        Connection conexion = null;</span>
+<span class="nc" id="L160">        String cadenaConexionBD = null;</span>
+<span class="nc" id="L161">        String usuarioBD = null;</span>
+<span class="nc" id="L162">        String contraseniaBD = null;</span>
+<span class="nc" id="L163">        String sp = null;</span>
+        try {
+<span class="nc" id="L165">            cadenaConexionBD = properties.obtenValorParametro(</span>
+                    Constantes.PROPERTIES_SECCION_BASE_DATOS,
+                    Constantes.CONEXIONBD);
+<span class="nc" id="L168">            usuarioBD = properties.obtenValorParametro(</span>
+                    Constantes.PROPERTIES_SECCION_BASE_DATOS,
+                    Constantes.USUARIOBD);
+<span class="nc" id="L171">            contraseniaBD = properties.obtenValorParametro(</span>
+                    Constantes.PROPERTIES_SECCION_BASE_DATOS,
+                    Constantes.CONTRASENIABD);
+<span class="nc" id="L174">            sp = properties.obtenValorParametro(</span>
+                    Constantes.PROPERTIES_SECCION_BASE_DATOS, claveSp);
+        }
+<span class="nc" id="L177">        catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L178">            String mensajeError = &quot;OcurriÃ³ un problema al obtener propiedades de conexion: &quot; + e.getMessage();</span>
+<span class="nc" id="L179">            UtilidadesCommons.escribirMensajeEnLog(mensajeError);</span>
+<span class="nc" id="L180">        }</span>
+        try {
+<span class="nc" id="L182">            conexion = DriverManager.getConnection(cadenaConexionBD, usuarioBD, contraseniaBD);</span>
+<span class="nc" id="L183">            cs = conexion.prepareCall(sp);</span>
+<span class="nc" id="L184">            cs.registerOutParameter(Constantes.UNO, Types.INTEGER);</span>
+<span class="nc" id="L185">            cs.registerOutParameter(Constantes.DOS, Types.VARCHAR);</span>
+<span class="nc" id="L186">            cs.registerOutParameter(Constantes.TRES, Types.INTEGER);</span>
+<span class="nc" id="L187">            cs.execute();</span>
+<span class="nc" id="L188">            int codigoOperacion = cs.getInt(Constantes.UNO);</span>
+<span class="nc" id="L189">            String mensaje = cs.getString(Constantes.DOS);</span>
+<span class="nc" id="L190">            int registrosInsertados = cs.getInt(Constantes.TRES);</span>
+<span class="nc" id="L191">            response = new EntResponseBD(null, codigoOperacion, mensaje, registrosInsertados, 0);</span>
+
+        }
+<span class="nc" id="L194">        catch (SQLException e) {</span>
+<span class="nc" id="L195">            String mensajeError = &quot;OcurriÃ³ un problema al ejecutar update de tabla: &quot; + e.getMessage();</span>
+<span class="nc" id="L196">            UtilidadesCommons.escribirMensajeEnLog(mensajeError);</span>
+<span class="nc" id="L197">            LOGGER.log(Level.WARNING, mensajeError, e);</span>
+<span class="nc" id="L198">            response = new EntResponseBD(null, Constantes.CERO, mensajeError, 0, 0);</span>
+        }
+        finally {
+<span class="nc" id="L201">            UtilidadesBD.cerrarCallableStatement(cs, null);</span>
+<span class="nc" id="L202">            UtilidadesBD.cerrarConexionBd(conexion, null);</span>
+        }
+<span class="nc" id="L204">        return response;</span>
+    }
+
+    public static List&lt;String&gt; realizarConsultaParametros(String parametro) {
+<span class="nc" id="L208">        List&lt;String&gt; resultadoConsulta = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L209">        Propiedades properties = new Propiedades();</span>
+<span class="nc" id="L210">        Connection conexionBd = null;</span>
+<span class="nc" id="L211">        CallableStatement cs = null;</span>
+<span class="nc" id="L212">        String cadenaConexionBD = null;</span>
+<span class="nc" id="L213">        String usuarioBD = null;</span>
+<span class="nc" id="L214">        String contraseniaBD = null;</span>
+<span class="nc" id="L215">        String sp = null;</span>
+
+        try {
+<span class="nc" id="L218">            cadenaConexionBD = properties.obtenValorParametro(</span>
+                    Constantes.PROPERTIES_SECCION_BASE_DATOS,
+                    Constantes.CONEXIONBD_PARAMETROS);
+<span class="nc" id="L221">            usuarioBD = properties.obtenValorParametro(</span>
+                    Constantes.PROPERTIES_SECCION_BASE_DATOS,
+                    Constantes.USUARIOBD_PARAMETROS);
+<span class="nc" id="L224">            contraseniaBD = properties.obtenValorParametro(</span>
+                    Constantes.PROPERTIES_SECCION_BASE_DATOS,
+                    Constantes.CONTRASENIABD_PARAMETROS);
+<span class="nc" id="L227">            sp = properties.obtenValorParametro(</span>
+                    Constantes.PROPERTIES_SECCION_BASE_DATOS, Constantes.SP_00004);
+        }
+<span class="nc" id="L230">        catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L231">            String mensajeError = &quot;OcurriÃ³ un problema al obtener propiedades de conexion: &quot; + e.getMessage();</span>
+<span class="nc" id="L232">            UtilidadesCommons.escribirMensajeEnLog(mensajeError);</span>
+<span class="nc" id="L233">        }</span>
+        try {
+<span class="nc" id="L235">            conexionBd = DriverManager.getConnection(cadenaConexionBD, usuarioBD, contraseniaBD);</span>
+<span class="nc" id="L236">            cs = conexionBd.prepareCall(sp);</span>
+<span class="nc" id="L237">            cs.setNString(Constantes.UNO, parametro);</span>
+<span class="nc" id="L238">            cs.registerOutParameter(Constantes.DOS, Types.INTEGER);</span>
+<span class="nc" id="L239">            cs.registerOutParameter(Constantes.TRES, Types.VARCHAR);</span>
+<span class="nc" id="L240">            cs.registerOutParameter(Constantes.CUATRO, Types.VARCHAR);</span>
+<span class="nc" id="L241">            cs.registerOutParameter(Constantes.CINCO, Types.REF_CURSOR);</span>
+<span class="nc" id="L242">            cs.execute();</span>
+<span class="nc" id="L243">            try (ResultSet rs = (ResultSet) cs.getObject(Constantes.CINCO)) {</span>
+<span class="nc bnc" id="L244" title="All 4 branches missed.">                while (rs != null &amp;&amp; rs.next()) {</span>
+<span class="nc" id="L245">                    resultadoConsulta.add(rs.getString(3));</span>
+                }
+            }
+<span class="nc bnc" id="L248" title="All 2 branches missed.">            if(cs.getInt(Constantes.DOS) == Constantes.UNO) {</span>
+<span class="nc" id="L249">                UtilidadesCommons.escribirMensajeEnLog(</span>
+<span class="nc" id="L250">                        &quot;Consulta de parametro &quot; + parametro + &quot; con resultado: &quot; + resultadoConsulta.get(0));</span>
+            }
+        }
+<span class="nc" id="L253">        catch (SQLException e) {</span>
+<span class="nc" id="L254">            String mensajeError = &quot;OcurriÃ³ un problema al ejecutar la consulta de la tabla de parametros: &quot; + e.getMessage();</span>
+<span class="nc" id="L255">            UtilidadesCommons.escribirMensajeEnLog(mensajeError);</span>
+<span class="nc" id="L256">            LOGGER.log(Level.WARNING, mensajeError, e);</span>
+<span class="nc" id="L257">            e.printStackTrace();</span>
+        }
+        finally {
+<span class="nc" id="L260">            UtilidadesBD.cerrarCallableStatement(cs, null);</span>
+<span class="nc" id="L261">            UtilidadesBD.cerrarConexionBd(conexionBd, null);</span>
+        }
+<span class="nc" id="L263">        return resultadoConsulta;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

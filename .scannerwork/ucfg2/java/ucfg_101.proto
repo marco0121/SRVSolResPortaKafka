@@ -1,0 +1,393 @@
+
+fcom.baz.captacion.jobs.portabilidad.service.KafkaConsumerService#inicializaExceptions()Ljava/util/Map;˜
+‹E:/Users/10050796/Proyectos-Eclipse/SRVSolResPortaKafka/src/main/java/com/baz/captacion/jobs/portabilidad/service/KafkaConsumerService.java´$ ´(8"1*º7
+1
+µ% µ(4:8
+
+µ) µ(2
+%0java.util.HashMap"java.util.HashMaph
+f
+
+µ% µ(4
+%1"java.util.HashMap#<init>()V*5
+
+__unknown_file (
+
+%0java.util.HashMapj
+h
+
+µ µ(5
+mapExceptionjava.util.Map"__id*5
+
+__unknown_file (
+
+%0java.util.HashMap€
+ý
+
+¸ ¹(@
+%2java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*5
+
+__unknown_file (
+SSLHandshakeException*Y
+
+__unknown_file (=;
+9Error en certificados, verifica el truststore y keystore.ù
+ö
+
+º »(A
+%3java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*,
+
+__unknown_file (
+SSLException*[
+
+__unknown_file (?=
+;Error en SSL, verifica que las contraseÃ±as sean correctas.‰
+†
+
+¼ ½(E
+%4java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*7
+
+__unknown_file (
+AuthenticationException*`
+
+__unknown_file (DB
+@Error de autenticaciÃ³n, verifica usuario y contraseÃ±a en SASL.†
+ƒ
+
+¾ ¿(@
+%5java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*;
+
+__unknown_file (
+CertificateExpiredException*Y
+
+__unknown_file (=;
+9Certificado expirado, actualiza los certificados SSL/TLS.§
+¤
+
+À Á(c
+%6java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*8
+
+__unknown_file (
+NoSuchAlgorithmException*}
+
+__unknown_file (a_
+]Error en el algoritmo de cifrado, puede haber un problema con la configuraciÃ³n de seguridad.ü
+ù
+
+Ä Å(5
+%7java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*;
+
+__unknown_file (
+TopicAuthorizationException*O
+
+__unknown_file (31
+/Error de permisos, no tienes acceso al tÃ³pico.Š
+‡
+
+Æ Ç(D
+%8java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*;
+
+__unknown_file (
+GroupAuthorizationException*]
+
+__unknown_file (A?
+=Error de permisos, no tienes acceso al grupo de consumidores.ÿ
+ü
+
+È É(6
+%9java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*=
+
+__unknown_file (!
+ClusterAuthorizationException*P
+
+__unknown_file (42
+0Error de permisos, no tienes acceso al clÃºster.î
+ë
+
+Ì Í(3
+%10java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*/
+
+__unknown_file (
+WakeupException*L
+
+__unknown_file (0.
+,El consumidor fue despertado prematuramente.‰
+†
+
+Î Ï(G
+%11java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*5
+
+__unknown_file (
+CommitFailedException*a
+
+__unknown_file (EC
+AError al confirmar el desplazamiento, verifica la configuraciÃ³n.„
+
+
+Ð Ñ(:
+%12java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*=
+
+__unknown_file (!
+NoOffsetForPartitionException*T
+
+__unknown_file (86
+4No hay desplazamiento registrado para la particiÃ³n.ø
+õ
+
+Ò Ó(5
+%13java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*6
+
+__unknown_file (
+InvalidOffsetException*O
+
+__unknown_file (31
+/El desplazamiento es invÃ¡lido o inconsistente.
+Œ
+
+Ö ×(B
+%14java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*@
+
+__unknown_file ($"
+ UnknownTopicOrPartitionException*\
+
+__unknown_file (@>
+<Error de tÃ³pico inexistente o problema con las particiones.„
+
+
+Ø Ù(8
+%15java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*>
+
+__unknown_file (" 
+NotLeaderForPartitionException*S
+
+__unknown_file (75
+3Error, no hay lÃ­der disponible para la particiÃ³n.é
+æ
+
+Ü Ý(,
+%16java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*0
+
+__unknown_file (
+TimeoutException*F
+
+__unknown_file (*(
+&Error de conexiÃ³n, Kafka no responde.Ž
+‹
+
+Þ ß(Q
+%17java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*0
+
+__unknown_file (
+NetworkException*k
+
+__unknown_file (OM
+KError de red, el broker estÃ¡ sobrecargado o hay problemas de conectividad.ö
+ó
+
+à á(3
+%18java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*5
+
+__unknown_file (
+DisconnectedException*N
+
+__unknown_file (20
+.El consumidor perdiÃ³ conexiÃ³n con el broker.ô
+ñ
+
+â ã(6
+%19java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*2
+
+__unknown_file (
+TransportException*O
+
+__unknown_file (31
+/Error de transporte al comunicar con el broker.…
+‚
+
+æ ç(;
+%20java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*>
+
+__unknown_file (" 
+RecordDeserializationException*T
+
+__unknown_file (86
+4Error al deserializar el mensaje, revisa el formato.ü
+ù
+
+è é(9
+%21java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*6
+
+__unknown_file (
+CorruptRecordException*S
+
+__unknown_file (75
+3El mensaje estÃ¡ corrupto y no puede ser procesado.þ
+û
+
+ê ë(8
+%22java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*9
+
+__unknown_file (
+OffsetOutOfRangeException*R
+
+__unknown_file (64
+2El desplazamiento solicitado estÃ¡ fuera de rango.š
+—
+
+ì í(I
+%23java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*D
+
+__unknown_file ((&
+$UnsupportedForMessageFormatException*c
+
+__unknown_file (GE
+CEl formato del mensaje no es compatible con la versiÃ³n del broker.ö
+ó
+
+ð ñ(3
+%24java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*7
+
+__unknown_file (
+QuotaViolationException*L
+
+__unknown_file (0.
+,El consumidor ha excedido su cuota asignada.ê
+ç
+
+ò ó((
+%25java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*6
+
+__unknown_file (
+UnknownServerException*A
+
+__unknown_file (%#
+!Error desconocido en el servidor.
+Š
+
+ô õ(B
+%26java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*>
+
+__unknown_file (" 
+OperationNotAttemptedException*\
+
+__unknown_file (@>
+<La operaciÃ³n no fue intentada debido a condiciones previas.û
+ø
+
+ø ù(@
+%27java.lang.String"__mapSet*;
+
+__unknown_file (
+
+mapExceptionjava.util.Map*/
+
+__unknown_file (
+ConfigException*Y
+
+__unknown_file (=;
+9Error al configurar, no hay acceso a los brokers de KAFKA"-
+
+û û(
+
+mapExceptionjava.util.MapBD"B
+@com.baz.captacion.jobs.portabilidad.service.KafkaConsumerService

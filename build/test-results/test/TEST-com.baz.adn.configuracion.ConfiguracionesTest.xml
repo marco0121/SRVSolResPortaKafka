@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.baz.adn.configuracion.ConfiguracionesTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2025-11-20T21:20:18" hostname="GS3520JDPD01LE" time="0.07">
+  <properties/>
+  <testcase name="testConfiguraciones()" classname="com.baz.adn.configuracion.ConfiguracionesTest" time="0.07"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

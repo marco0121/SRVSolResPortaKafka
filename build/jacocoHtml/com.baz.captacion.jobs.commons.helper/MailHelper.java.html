@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MailHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SRVSolResPortaKafka</a> &gt; <a href="index.source.html" class="el_package">com.baz.captacion.jobs.commons.helper</a> &gt; <span class="el_source">MailHelper.java</span></div><h1>MailHelper.java</h1><pre class="source lang-java linenums">package com.baz.captacion.jobs.commons.helper;
+
+import java.io.InputStream;
+import java.util.Map;
+import java.util.Properties;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import com.bancoazteca.captacion.log.cntrl.LogueoConsola;
+import com.bancoazteca.captacion.log.cntrl.LogueoDetalle;
+import com.baz.adn.configuracion.Propiedades;
+import com.baz.captacion.jobs.commons.utilidades.ConstantesCommons;
+import com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons;
+
+import jakarta.activation.DataHandler;
+import jakarta.activation.DataSource;
+import jakarta.mail.Message;
+import jakarta.mail.Multipart;
+import jakarta.mail.Session;
+import jakarta.mail.Transport;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeBodyPart;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
+import jakarta.mail.internet.MimeUtility;
+import jakarta.mail.util.ByteArrayDataSource;
+
+/**
+ * Clase MailHelper
+ * 
+ * Clase que permite realizar el envio de correos con o sin archivo adjunto
+ * 
+ * @author Marco Antonio Lara de la Cruz
+ * @version 0.0.1
+ *
+ */
+public class MailHelper {
+
+<span class="fc" id="L39">	private static final Logger LOGGER = Logger.getLogger(MailHelper.class.getName());</span>
+	/**
+	 * Constructor por defecto sin parametros
+	 */
+<span class="fc" id="L43">	MailHelper() {</span>
+		// Constructor por defecto sin parametros
+<span class="fc" id="L45">	}</span>
+
+	/**
+	 * Metodo que realiza el envio de correos con o sin archivo adjuntos
+	 * 
+	 * @param asunto Asunto del correo
+	 * @param remitente Correo del remitente
+	 * @param destinatarios Correos de los destinatarios
+	 * @param body Cuerpo del mensaje
+	 * @param archivoAdjunto Archivo adjunto
+	 * @param nombreArchivoProperties Nombre del archivo de properties
+	 * en sonde se buscaran ciertas propiedades de la configuracion del servidor
+	 * @param metadatosArchivoAdjunto Mapa con los metadatos del archivo adjunto
+	 */
+	public static void sendMail(
+			String asunto, String remitente, String[] destinatarios, String body, 
+			InputStream archivoAdjunto, Map&lt;String, String&gt; metadatosArchivoAdjunto) {
+
+		/* Escribir en el log el mensaje de inicio de 
+		 * envio de correo
+		 */
+<span class="fc" id="L66">		String mensaje = &quot;***** Enviando Correo *****&quot;;</span>
+<span class="fc" id="L67">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+
+		// Carga de archivo properties
+<span class="fc" id="L70">		Propiedades properties = new Propiedades();</span>
+
+		try {
+			// IP del servidor de correo
+<span class="nc" id="L74">			String host = properties.obtenValorParametro(</span>
+					ConstantesCommons.PROPERTIES_SECCION_SERVIDOR_CORREO, &quot;host&quot;);
+			// Puerto del servidor de correo
+<span class="nc" id="L77">			String port = properties.obtenValorParametro(</span>
+					ConstantesCommons.PROPERTIES_SECCION_SERVIDOR_CORREO, &quot;port&quot;);
+			// Connection timeout
+<span class="nc" id="L80">			String connectionTimeout = properties.obtenValorParametro(</span>
+					ConstantesCommons.PROPERTIES_SECCION_SERVIDOR_CORREO, 
+					&quot;connectiontimeout&quot;);
+			// timeout
+<span class="nc" id="L84">			String timeout = properties.obtenValorParametro(</span>
+					ConstantesCommons.PROPERTIES_SECCION_SERVIDOR_CORREO, 
+					&quot;timeout&quot;);
+
+<span class="nc" id="L88">			mensaje = &quot;Servidor de correo: &quot; + host + &quot;:&quot; + port;</span>
+<span class="nc" id="L89">			UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+
+			// Propiedades que guardan la config del servidor de correo
+<span class="nc" id="L92">			Properties propsMail = new Properties();</span>
+			// Setear el host del servidor de correo
+<span class="nc" id="L94">			propsMail.setProperty(ConstantesCommons.MAILHOST, host);</span>
+			// Setear el puerto del servidor de correo
+<span class="nc" id="L96">			propsMail.setProperty(ConstantesCommons.MAILPORT, port);</span>
+			// Setear el Connection timeout
+<span class="nc" id="L98">			propsMail.setProperty(ConstantesCommons.MAILCONTIMEOUT, </span>
+					connectionTimeout);
+			// Setear el timeout
+<span class="nc" id="L101">			propsMail.setProperty(ConstantesCommons.MAILTIMETOUT, timeout);</span>
+
+			/* Crear una instancia de Session en donde almacenar la
+			 * configuraciÃ³n del servidor de correo
+			 */
+<span class="nc" id="L106">			Session session = Session.getInstance(propsMail);</span>
+<span class="nc" id="L107">			MimeMessage message = new MimeMessage(session);</span>
+
+<span class="nc" id="L109">			message.setSubject(asunto, &quot;UTF-8&quot;);</span>
+<span class="nc" id="L110">			message.setFrom(new InternetAddress(remitente));</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">			for (String correo : destinatarios) {</span>
+<span class="nc" id="L112">				message.addRecipient(Message.RecipientType.TO, </span>
+						new InternetAddress(correo));
+			}
+
+<span class="nc" id="L116">			Multipart multipart = new MimeMultipart();</span>
+			// Agregando contenido de texto
+<span class="nc" id="L118">			MimeBodyPart messageBody = new MimeBodyPart();</span>
+<span class="nc" id="L119">			messageBody.setContent(&quot;&lt;!DOCTYPE html&gt;&quot;</span>
+					+ &quot;&lt;html lang=\&quot;es\&quot;&gt;&quot;
+					+ &quot;&lt;head&gt;&quot;
+					+ &quot;    &lt;meta charset=\&quot;UTF-8\&quot;&gt;&quot;
+					+ &quot;    &lt;meta name=\&quot;viewport\&quot; content=\&quot;width=device-width, initial-scale=1.0\&quot;&gt;&quot;
+					+ &quot;    &lt;title&gt;Layout Email&lt;/title&gt;&quot;
+					+ &quot;    &lt;style&gt; .containertwo {  border: solid black 2px; width: auto; height: auto; &quot;
+					+ &quot;position: relative; background-color: #ffffff;  } &lt;/style&gt;&quot;
+					+ &quot;&lt;/head&gt;&quot;
+					+ &quot;&lt;body&gt;&quot; + body + &quot;&lt;/body&gt;&lt;/html&gt;&quot;, &quot;text/html; charset=UTF-8&quot;);
+<span class="nc" id="L129">			multipart.addBodyPart(messageBody);</span>
+			// Se valida si el archivo adjunto es null
+<span class="nc bnc" id="L131" title="All 2 branches missed.">			if (archivoAdjunto != null) {</span>
+				// Agregando archivo adjunto
+<span class="nc" id="L133">				MimeBodyPart attachBody = new MimeBodyPart();</span>
+				// Tipo MIME del archivo adjunto
+<span class="nc" id="L135">				DataSource source = new ByteArrayDataSource(</span>
+						archivoAdjunto, 
+<span class="nc" id="L137">						metadatosArchivoAdjunto.get(&quot;tipoDeMime&quot;));</span>
+<span class="nc" id="L138">				attachBody.setDataHandler(new DataHandler(source));</span>
+				// Nombre del archivo adjunto
+<span class="nc" id="L140">				attachBody.setFileName(MimeUtility.encodeText(</span>
+<span class="nc" id="L141">						metadatosArchivoAdjunto.get(&quot;nombreArchivoAdjunto&quot;)));</span>
+<span class="nc" id="L142">				multipart.addBodyPart(attachBody);</span>
+			}
+
+<span class="nc" id="L145">			message.setContent(multipart);</span>
+
+<span class="nc" id="L147">			message.saveChanges();</span>
+<span class="nc" id="L148">			Transport transport = session.getTransport(&quot;smtp&quot;);</span>
+<span class="nc" id="L149">			transport.connect(host, Integer.valueOf(port), </span>
+					ConstantesCommons.CARACTERES.VACIO, ConstantesCommons.CARACTERES.VACIO);
+<span class="nc" id="L151">			transport.sendMessage(message, message.getAllRecipients());</span>
+<span class="nc" id="L152">			transport.close();</span>
+
+<span class="nc" id="L154">			mensaje = &quot;**** Correo enviado con exito ******&quot;;</span>
+<span class="nc" id="L155">			UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+		} 
+<span class="fc" id="L157">		catch (Exception e) {</span>
+			// Se obtiene el toString de la excepcion generada
+<span class="fc" id="L159">			String msgExcepcion = UtilidadesCommons.getMessageException(e);</span>
+<span class="fc" id="L160">			mensaje = </span>
+					&quot;Ocurrio un error al enviar el correo electronico: &quot; 
+							+ msgExcepcion;
+			// Se escribe el error en el log
+<span class="fc" id="L164">			LogueoConsola.logInfo(mensaje);</span>
+<span class="fc" id="L165">			LogueoDetalle.logExcepcion(&quot;Ocurrio un error al enviar el correo electronico&quot;, &quot;SendMail&quot;,</span>
+					MailHelper.class, e);
+<span class="fc" id="L167">			LOGGER.log(Level.SEVERE,&quot;Error al tratar de enviar el email: {0}&quot;, e.toString());</span>
+<span class="nc" id="L168">		}</span>
+<span class="fc" id="L169">	}</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

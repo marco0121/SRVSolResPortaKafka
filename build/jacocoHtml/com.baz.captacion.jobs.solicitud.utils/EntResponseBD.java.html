@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EntResponseBD.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SRVSolResPortaKafka</a> &gt; <a href="index.source.html" class="el_package">com.baz.captacion.jobs.solicitud.utils</a> &gt; <span class="el_source">EntResponseBD.java</span></div><h1>EntResponseBD.java</h1><pre class="source lang-java linenums">package com.baz.captacion.jobs.solicitud.utils;
+
+/**
+ * 
+ * Descripcion de la clase: Almacena datos del response.
+ * 
+ * @author 10050796
+ * 
+ * Fecha: 25/09/2024
+ * 
+ * @version 0.0.1
+ * 
+ */
+public class EntResponseBD {
+
+	private String nombreArchivo;
+	private int codigoOperacion;
+	private String mensaje;
+	private int conteoUno;
+	private int conteoDos;
+
+	/**
+	 * 
+	 * Descripcion del metodo: Constructor para instanciar la clase
+	 * 
+	 * @author 10050796
+	 * 
+	 * @param mensaje : String
+	 * @param codigoOperacion : int
+	 * @param detalleMensaje : String
+	 * @param conteoTotalInserciones : int
+	 * @param conteoTotalDuplicados : int
+	 * 
+	 */
+<span class="nc" id="L35">	public EntResponseBD(String nombreArchivo, int codigoOperacion, String mensaje, int conteoUno, int conteoDos) {</span>
+
+<span class="nc" id="L37">		this.nombreArchivo = nombreArchivo;</span>
+<span class="nc" id="L38">		this.mensaje = mensaje;</span>
+<span class="nc" id="L39">		this.codigoOperacion = codigoOperacion;</span>
+<span class="nc" id="L40">		this.conteoUno = conteoUno;</span>
+<span class="nc" id="L41">		this.conteoDos = conteoDos;</span>
+
+<span class="nc" id="L43">	}</span>
+
+<span class="nc" id="L45">	public EntResponseBD() {</span>
+		// TODO Auto-generated constructor stub
+<span class="nc" id="L47">	}</span>
+
+	public String getNombreArchivo() {
+<span class="nc" id="L50">		return nombreArchivo;</span>
+	}
+
+	public void setNombreArchivo(String nombreArchivo) {
+<span class="nc" id="L54">		this.nombreArchivo = nombreArchivo;</span>
+<span class="nc" id="L55">	}</span>
+
+	public int getCodigoOperacion() {
+<span class="nc" id="L58">		return codigoOperacion;</span>
+	}
+
+	public void setCodigoOperacion(int codigoOperacion) {
+<span class="nc" id="L62">		this.codigoOperacion = codigoOperacion;</span>
+<span class="nc" id="L63">	}</span>
+
+	public String getMensaje() {
+<span class="nc" id="L66">		return mensaje;</span>
+	}
+
+	public void setMensaje(String mensaje) {
+<span class="nc" id="L70">		this.mensaje = mensaje;</span>
+<span class="nc" id="L71">	}</span>
+
+	public int getConteoUno() {
+<span class="nc" id="L74">		return conteoUno;</span>
+	}
+
+	public void setConteoUno(int conteoUno) {
+<span class="nc" id="L78">		this.conteoUno = conteoUno;</span>
+<span class="nc" id="L79">	}</span>
+
+	public int getConteoDos() {
+<span class="nc" id="L82">		return conteoDos;</span>
+	}
+
+	public void setConteoDos(int conteoDos) {
+<span class="nc" id="L86">		this.conteoDos = conteoDos;</span>
+<span class="nc" id="L87">	}</span>
+
+	@Override
+	public String toString() {
+<span class="nc" id="L91">		return &quot;Response [Nombre del archivo: &quot; + nombreArchivo + &quot;, Codigo de operacion: &quot; + codigoOperacion + &quot;, Mensaje: &quot;</span>
+				+ mensaje + &quot;, Conteo uno: &quot; + conteoUno
+				+ &quot;, Conteo dos: &quot; + conteoDos + &quot;]&quot;;
+	}
+
+
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

@@ -1,0 +1,4 @@
+Manifest-Version: 1.0
+Main-Class: com.baz.captacion.jobs.reportedashsolicporta.main.ReporteD
+ ashSolicPortaInit
+

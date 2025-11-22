@@ -1,0 +1,5 @@
+com.baz.captacion.jobs.portabilidad.utils.UtilidadesBD#obtenerConexionBd(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/sql/Connection;
+false
+ebeb4fa9c23e740974ad442366258975
+java.lang.String#trim()Ljava/lang/String;
+java.sql.DriverManager#getConnection(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/sql/Connection;

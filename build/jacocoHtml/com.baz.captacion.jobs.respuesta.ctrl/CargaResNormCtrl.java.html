@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CargaResNormCtrl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SRVSolResPortaKafka</a> &gt; <a href="index.source.html" class="el_package">com.baz.captacion.jobs.respuesta.ctrl</a> &gt; <span class="el_source">CargaResNormCtrl.java</span></div><h1>CargaResNormCtrl.java</h1><pre class="source lang-java linenums">package com.baz.captacion.jobs.respuesta.ctrl;
+
+import java.sql.Array;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Struct;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.baz.captacion.jobs.commons.utilidades.ConstantesCommons;
+import com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons;
+import com.baz.captacion.jobs.respuesta.dao.CargaRespNormDao;
+import com.baz.captacion.jobs.respuesta.entity.Normativo;
+import com.baz.captacion.jobs.respuesta.helper.ProcesarMensajesHelper;
+import com.baz.captacion.jobs.respuesta.utils.Constantes;
+import com.baz.captacion.jobs.respuesta.utils.EntResponseBD;
+import com.baz.captacion.jobs.respuesta.utils.Response;
+import com.baz.captacion.jobs.respuesta.utils.UtilidadesBD;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+public class CargaResNormCtrl {
+
+<span class="nc" id="L30">	private static final Logger LOGGER = LoggerFactory.getLogger(CargaResNormCtrl.class);</span>
+	private static final String MSG_ERR_USUARIO = &quot;OcurriÃ³ un problema al cargar el archivo.&quot;;
+
+	private CargaResNormCtrl() {
+		super();
+	}
+
+	/**
+	 * 
+	 * Descripcion del metodo: Ejecuta y muestra logs para truncar tabla temporal.
+	 * 
+	 * @author 10050796
+	 * 
+	 * @param claveSp : String
+	 * 
+	 * @return void
+	 * 
+	 */
+	public static Response truncarTablaNorm(String claveSp) {
+<span class="nc" id="L49">		String mensaje = &quot;&quot;;</span>
+		// Truncar la tabla temporal
+<span class="nc" id="L51">		Response responseTruncarTabla = CargaRespNormDao.truncarTabla(claveSp);</span>
+		// Agregar mensaje a log en consola con el codigo del SP de truncar tabla temporal
+<span class="nc" id="L53">		mensaje = &quot;Codigo de operacion: &quot; + responseTruncarTabla.getCodigoOperacion();</span>
+<span class="nc" id="L54">		UtilidadesCommons.escribirMensajeEnLog(mensaje); </span>
+<span class="nc" id="L55">		mensaje = &quot;Mensaje de truncado: &quot; + responseTruncarTabla.getMensaje();</span>
+<span class="nc" id="L56">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+		// Verificar que responda el sp con exito
+<span class="nc bnc" id="L58" title="All 2 branches missed.">		if (responseTruncarTabla.getCodigoOperacion() == ConstantesCommons.NUMERO.UNO) {</span>
+<span class="nc" id="L59">			mensaje = &quot;Tabla truncada exitosamente.&quot;;</span>
+<span class="nc" id="L60">			UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+		} 
+		else {
+<span class="nc" id="L63">			mensaje = &quot;Error al truncar la tabla. &quot;;</span>
+<span class="nc" id="L64">			UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+		}
+<span class="nc" id="L66">		return responseTruncarTabla;</span>
+	}
+
+	/**
+	 * 
+	 * Descripcion del metodo: Metodo que ejecuta SP PROCEDURE SP_REPORTE_PORTA 
+	 * 
+	 * @author 10050796
+	 * 
+	 * @param claveSp : String
+	 * 
+	 * @return Response : commons.model.Response
+	 * 
+	 */
+	public static EntResponseBD realizarMergeTablaNorm(String claveSp) {
+<span class="nc" id="L81">		String mensaje = &quot;&quot;;</span>
+<span class="nc" id="L82">		EntResponseBD responseEnviarTablaTemporal = CargaRespNormDao.realizarMerge(claveSp);</span>
+		// Agregar mensaje a log en consola con el codigo del SP 
+<span class="nc" id="L84">		mensaje = &quot;Regresando de ejecutar SP con codigo de operacion: &quot; + responseEnviarTablaTemporal.getCodigoOperacion();</span>
+<span class="nc" id="L85">		UtilidadesCommons.escribirMensajeEnLog(mensaje);  </span>
+<span class="nc" id="L86">		mensaje = &quot;Mensaje de merge: &quot; + responseEnviarTablaTemporal.getMensaje();</span>
+<span class="nc" id="L87">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+<span class="nc" id="L88">		mensaje = &quot;Registros insertados: &quot; + responseEnviarTablaTemporal.getConteoUno();</span>
+<span class="nc" id="L89">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+
+		// Verificar que responda el sp con exito
+<span class="nc bnc" id="L92" title="All 2 branches missed.">		if (responseEnviarTablaTemporal.getCodigoOperacion() == ConstantesCommons.NUMERO.UNO) {</span>
+<span class="nc" id="L93">			mensaje = &quot;SP ejecutado con exito.&quot;;</span>
+<span class="nc" id="L94">			UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+		} 
+		else {
+<span class="nc" id="L97">			mensaje = &quot;Error al ejecutar SP: &quot; + claveSp;</span>
+<span class="nc" id="L98">			UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+		}
+
+<span class="nc" id="L101">		return responseEnviarTablaTemporal;</span>
+	}
+
+	/**
+	 * Consume mensajes de un topico en especifico.
+	 * 
+	 * nombreTopico: nombre del topico del cual se consumen los mensajes.
+	 * @param mensajesKafka 
+	 * 
+	 * @param nombreTopico 
+	 * 
+	 * @return EntResponse()
+	 */
+	public static EntResponseBD cargaTtPortaRep() {
+<span class="nc" id="L115">		EntResponseBD responseEnviarTablaTemporal = new EntResponseBD();</span>
+
+		// Enviar registros a la tabla temporal
+<span class="nc" id="L118">		responseEnviarTablaTemporal = enviarRegistrosTabla(crearListaRegistrosDos(CargaRespPortaCtrl.getMensajesRecibidos()),</span>
+				responseEnviarTablaTemporal);
+
+<span class="nc" id="L121">		return responseEnviarTablaTemporal;</span>
+	}
+
+	public static EntResponseBD enviarRegistrosTabla(List&lt;Map&lt;Integer ,String&gt;&gt; registrosConsumer, EntResponseBD responseInsertarArray) {
+<span class="nc" id="L125">		int tamArregloObject = Constantes.VEINTINUEVE;</span>
+<span class="nc" id="L126">		Connection conexionBd = null;</span>
+<span class="nc" id="L127">		Struct[] arregloStructObject = new Struct[registrosConsumer.size()];</span>
+<span class="nc" id="L128">		int contadorStruct = 0;</span>
+<span class="nc" id="L129">		Array sqlArray = null;</span>
+
+		try {
+<span class="nc" id="L132">			Map&lt;String, String&gt; mapaPropiedadesBd = ProcesarMensajesHelper.obtenerPropiedadesBd(</span>
+					Constantes.SECCION_PROYECTO_REPORTE,
+					Constantes.DESCRIPCION_OBJETO_DOS, 
+					Constantes.DESCRIPCION_TABLA_DOS, 
+					Constantes.SP_00007,
+					Constantes.PROPERTIES_SECCION_BASE_DATOS);
+
+<span class="nc" id="L139">			conexionBd = UtilidadesBD.obtenerConexionBd(</span>
+<span class="nc" id="L140">					mapaPropiedadesBd.get(Constantes.CONEXIONBD),</span>
+<span class="nc" id="L141">					mapaPropiedadesBd.get(Constantes.USUARIOBD),</span>
+<span class="nc" id="L142">					mapaPropiedadesBd.get(Constantes.CONTRASENIABD));</span>
+
+<span class="nc bnc" id="L144" title="All 2 branches missed.">			for (Map&lt;Integer, String&gt; linea : registrosConsumer) {</span>
+<span class="nc" id="L145">				Object[] arregloDeObjectos = ProcesarMensajesHelper.crearArregloDeObjetosConsumerNormativo(linea, tamArregloObject);</span>
+				try {
+<span class="nc" id="L147">					Struct structObject = conexionBd.createStruct(</span>
+<span class="nc" id="L148">							mapaPropiedadesBd.get(Constantes.DESCRIPCION_OBJETO),</span>
+							arregloDeObjectos);
+<span class="nc" id="L150">					arregloStructObject[contadorStruct++] = structObject;</span>
+				} 
+<span class="nc" id="L152">				catch (SQLException e) {</span>
+<span class="nc" id="L153">					UtilidadesBD.cerrarConexionBd(conexionBd, MSG_ERR_USUARIO);</span>
+<span class="nc" id="L154">					UtilidadesCommons.escribirMensajeEnLog(&quot;Error al crear Struct: &quot; + getMessageException(e));</span>
+<span class="nc" id="L155">					LOGGER.info(Constantes.TIPO_ESTATUS_ERROR);</span>
+<span class="nc" id="L156">					return responseInsertarArray;</span>
+<span class="nc" id="L157">				}</span>
+<span class="nc" id="L158">			}</span>
+
+<span class="nc" id="L160">			UtilidadesCommons.escribirMensajeEnLog(&quot;Creando SQL Array con &quot; + contadorStruct + &quot; Objetos&quot;);</span>
+<span class="nc" id="L161">			sqlArray = UtilidadesBD.crearSqlArray(conexionBd, arregloStructObject,</span>
+<span class="nc" id="L162">					mapaPropiedadesBd.get(Constantes.DESCRIPCION_TABLA));</span>
+
+<span class="nc" id="L164">			UtilidadesCommons.escribirMensajeEnLog(&quot;SQL Array creado correctamente.&quot;);</span>
+<span class="nc" id="L165">			UtilidadesCommons.escribirMensajeEnLog(&quot;Iniciando inserciÃ³n de SQL Array en el SP&quot;);</span>
+
+<span class="nc" id="L167">			responseInsertarArray = (EntResponseBD) CargaRespNormDao.insertarArraySql(</span>
+					sqlArray,
+					conexionBd,
+<span class="nc" id="L170">					mapaPropiedadesBd.get(Constantes.DEFINICION_SP),</span>
+					&quot;Registros de consumidor&quot;);
+
+<span class="nc" id="L173">			UtilidadesCommons.escribirMensajeEnLog(&quot;Finalizando inserciÃ³n de SQL Array en el SP&quot;);</span>
+<span class="nc" id="L174">			logdetalleResponse(responseInsertarArray);</span>
+
+		} 
+<span class="nc" id="L177">		catch (SQLException e) {</span>
+<span class="nc" id="L178">			UtilidadesBD.cerrarConexionBd(conexionBd, MSG_ERR_USUARIO);</span>
+<span class="nc" id="L179">			UtilidadesCommons.escribirMensajeEnLog(&quot;Error general SQL: &quot; + getMessageException(e));</span>
+<span class="nc" id="L180">			LOGGER.info(Constantes.TIPO_ESTATUS_ERROR);</span>
+<span class="nc" id="L181">		}</span>
+<span class="nc" id="L182">		return responseInsertarArray;</span>
+	}
+
+
+	static List&lt;Map&lt;Integer, String&gt;&gt; crearListaRegistrosDos(List&lt;String&gt; mensajesConsumer) {
+<span class="nc" id="L187">		List&lt;Map&lt;Integer, String&gt;&gt; listaRegistrosDos = new ArrayList&lt;&gt;();</span>
+
+		// ValidaciÃ³n inicial para evitar NullPointerException
+<span class="nc bnc" id="L190" title="All 4 branches missed.">		if (mensajesConsumer == null || mensajesConsumer.isEmpty()) {</span>
+<span class="nc" id="L191">			UtilidadesCommons.escribirMensajeEnLog(&quot;La lista mensajesConsumer estÃ¡ vacÃ­a o es nula.&quot;);</span>
+<span class="nc" id="L192">			return listaRegistrosDos; // Devuelve lista vacÃ­a</span>
+		}
+
+<span class="nc" id="L195">		ObjectMapper mapper = new ObjectMapper();</span>
+<span class="nc" id="L196">		List&lt;Normativo&gt; datos = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L198" title="All 2 branches missed.">		for (String msn : mensajesConsumer) {</span>
+<span class="nc bnc" id="L199" title="All 4 branches missed.">			if (msn == null || msn.trim().isEmpty()) {</span>
+<span class="nc" id="L200">				UtilidadesCommons.escribirMensajeEnLog(&quot;Mensaje vacÃ­o o nulo, se omite.&quot;);</span>
+<span class="nc" id="L201">				continue;</span>
+			}
+
+			try {
+<span class="nc" id="L205">				JsonNode root = mapper.readTree(msn);</span>
+<span class="nc" id="L206">				JsonNode encabezado = root.path(&quot;encabezado&quot;);</span>
+<span class="nc" id="L207">				JsonNode detalle = root.path(&quot;detalle&quot;);</span>
+<span class="nc" id="L208">				JsonNode porta = detalle.path(&quot;portabilidad&quot;);</span>
+
+				// Validar estructura mÃ­nima
+<span class="nc bnc" id="L211" title="All 8 branches missed.">				if (root.has(&quot;encabezado&quot;) &amp;&amp; detalle.has(&quot;cabecero&quot;) &amp;&amp; detalle.has(&quot;portabilidad&quot;) &amp;&amp; detalle.has(&quot;resumen&quot;)) {</span>
+<span class="nc" id="L212">					Normativo normativo = new Normativo();</span>
+
+					// Procesar nombre completo
+<span class="nc" id="L215">					String nombreCompleto = asignarCampo(porta, &quot;nombreNominado&quot;);</span>
+<span class="nc bnc" id="L216" title="All 2 branches missed.">					if (!nombreCompleto.isEmpty()) {</span>
+<span class="nc" id="L217">						String[] partes = nombreCompleto.trim().split(&quot;\\s+&quot;);</span>
+<span class="nc bnc" id="L218" title="All 2 branches missed.">						String apellidoMaterno = partes.length &gt; 1 ? partes[partes.length - 1] : &quot;&quot;;</span>
+<span class="nc bnc" id="L219" title="All 2 branches missed.">						String apellidoPaterno = partes.length &gt; 2 ? partes[partes.length - 2] : &quot;&quot;;</span>
+
+<span class="nc" id="L221">						StringBuilder nombres = new StringBuilder();</span>
+<span class="nc bnc" id="L222" title="All 2 branches missed.">						for (int i = 0; i &lt; partes.length - 2; i++) {</span>
+<span class="nc" id="L223">							nombres.append(partes[i]).append(&quot; &quot;);</span>
+						}
+
+<span class="nc" id="L226">						normativo.setFcnombre(nombres.toString().trim());</span>
+<span class="nc" id="L227">						normativo.setFcapellidopaterno(apellidoPaterno);</span>
+<span class="nc" id="L228">						normativo.setFcapellidomaterno(apellidoMaterno);</span>
+					}
+
+					// Asignar otros campos con mÃ©todo seguro
+<span class="nc" id="L232">					normativo.setFcnumerocuenta(asignarCampo(porta, &quot;cuentaOrdenante&quot;));</span>
+<span class="nc" id="L233">					normativo.setFechaapertura(&quot;&quot;);</span>
+<span class="nc" id="L234">					normativo.setFccodproducto(&quot;&quot;);</span>
+<span class="nc" id="L235">					normativo.setFcidalnova(&quot;&quot;);</span>
+<span class="nc" id="L236">					normativo.setFcclienteunico(&quot;&quot;);</span>
+<span class="nc" id="L237">					normativo.setNaccliente(&quot;&quot;);</span>
+<span class="nc" id="L238">					normativo.setSolrecepcion(asignarCampo(porta, &quot;fechaRegistro&quot;));</span>
+<span class="nc" id="L239">					normativo.setFctipoportabilidad(&quot;&quot;);</span>
+<span class="nc" id="L240">					normativo.setFcestatusportabilidad(&quot;&quot;);</span>
+<span class="nc" id="L241">					normativo.setFechacancelacion(&quot;&quot;);</span>
+<span class="nc" id="L242">					normativo.setFechaaceptacion(&quot;&quot;);</span>
+<span class="nc" id="L243">					normativo.setFecharechazo(&quot;&quot;);</span>
+<span class="nc" id="L244">					normativo.setFcmotivorechazo(&quot;&quot;);</span>
+<span class="nc" id="L245">					normativo.setFcclavebancosalida(&quot;&quot;);</span>
+<span class="nc" id="L246">					normativo.setFcclavebancoentrada(asignarCampo(porta, &quot;bancoOrdenante&quot;));</span>
+<span class="nc" id="L247">					normativo.setFccanaloperacion(asignarCampo(encabezado, &quot;canalOrigen&quot;));</span>
+<span class="nc" id="L248">					normativo.setFcnumeroempleado(asignarCampo(encabezado, &quot;usuario&quot;));</span>
+<span class="nc" id="L249">					normativo.setRfc(asignarCampo(porta, &quot;rfc&quot;));</span>
+<span class="nc" id="L250">					normativo.setCurp(asignarCampo(porta, &quot;curp&quot;));</span>
+<span class="nc" id="L251">					normativo.setFctelefonocelular(&quot;&quot;);</span>
+<span class="nc" id="L252">					normativo.setFcemail(&quot;&quot;);</span>
+<span class="nc" id="L253">					normativo.setFccuentabanordenante(asignarCampo(porta, &quot;cuentaOrdenante&quot;));</span>
+<span class="nc" id="L254">					normativo.setFcnumerosucursal(asignarCampo(porta, &quot;idSucursal&quot;));</span>
+<span class="nc" id="L255">					normativo.setFcfolio(asignarCampo(porta, &quot;folioSolicitud&quot;));</span>
+<span class="nc" id="L256">					normativo.setEstatus(&quot;&quot;);</span>
+<span class="nc" id="L257">					normativo.setIddispositivo(&quot;&quot;);</span>
+
+<span class="nc" id="L259">					datos.add(normativo);</span>
+<span class="nc" id="L260">				} else {</span>
+<span class="nc" id="L261">					UtilidadesCommons.escribirMensajeEnLog(&quot;Estructura JSON invÃ¡lida: faltan nodos requeridos.&quot;);</span>
+				}
+<span class="nc" id="L263">			} catch (Exception e) {</span>
+<span class="nc" id="L264">				UtilidadesCommons.escribirMensajeEnLog(&quot;Error procesando mensaje: &quot; + e.getMessage());</span>
+<span class="nc" id="L265">			}</span>
+<span class="nc" id="L266">		}</span>
+
+		// Convertir lista de Normativo a lista de Map&lt;Integer, String&gt;
+<span class="nc bnc" id="L269" title="All 2 branches missed.">		for (Normativo norma : datos) {</span>
+<span class="nc" id="L270">			Map&lt;Integer, String&gt; listaDos = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L271">			listaDos.put(0, safeValue(norma.getFccuentabanordenante()));</span>
+<span class="nc" id="L272">			listaDos.put(1, safeValue(norma.getFechaapertura()));</span>
+<span class="nc" id="L273">			listaDos.put(2, safeValue(norma.getFccodproducto()));</span>
+<span class="nc" id="L274">			listaDos.put(3, safeValue(norma.getFcidalnova()));</span>
+<span class="nc" id="L275">			listaDos.put(4, safeValue(norma.getFcclienteunico()));</span>
+<span class="nc" id="L276">			listaDos.put(5, safeValue(norma.getFcnombre()));</span>
+<span class="nc" id="L277">			listaDos.put(6, safeValue(norma.getFcapellidopaterno()));</span>
+<span class="nc" id="L278">			listaDos.put(7, safeValue(norma.getFcapellidomaterno()));</span>
+<span class="nc" id="L279">			listaDos.put(8, safeValue(norma.getNaccliente()));</span>
+<span class="nc" id="L280">			listaDos.put(9, safeValue(norma.getSolrecepcion()));</span>
+<span class="nc" id="L281">			listaDos.put(10, safeValue(norma.getFctipoportabilidad()));</span>
+<span class="nc" id="L282">			listaDos.put(11, safeValue(norma.getFcestatusportabilidad()));</span>
+<span class="nc" id="L283">			listaDos.put(12, safeValue(norma.getFechacancelacion()));</span>
+<span class="nc" id="L284">			listaDos.put(13, safeValue(norma.getFecharechazo()));</span>
+<span class="nc" id="L285">			listaDos.put(14, safeValue(norma.getFcclavebancosalida()));</span>
+<span class="nc" id="L286">			listaDos.put(15, safeValue(norma.getFcclavebancoentrada()));</span>
+<span class="nc" id="L287">			listaDos.put(16, safeValue(norma.getFccanaloperacion()));</span>
+<span class="nc" id="L288">			listaDos.put(17, safeValue(norma.getFcnumeroempleado()));</span>
+<span class="nc" id="L289">			listaDos.put(18, safeValue(norma.getRfc()));</span>
+<span class="nc" id="L290">			listaDos.put(19, safeValue(norma.getCurp()));</span>
+<span class="nc" id="L291">			listaDos.put(20, safeValue(norma.getFctelefonocelular()));</span>
+<span class="nc" id="L292">			listaDos.put(21, safeValue(norma.getFcemail()));</span>
+<span class="nc" id="L293">			listaDos.put(22, safeValue(norma.getFccuentabanordenante()));</span>
+<span class="nc" id="L294">			listaDos.put(23, safeValue(norma.getFcnumerosucursal()));</span>
+<span class="nc" id="L295">			listaDos.put(24, safeValue(norma.getFcmotivorechazo()));</span>
+<span class="nc" id="L296">			listaDos.put(25, safeValue(norma.getFcfolio()));</span>
+<span class="nc" id="L297">			listaDos.put(26, safeValue(norma.getFechaaceptacion()));</span>
+<span class="nc" id="L298">			listaDos.put(27, safeValue(norma.getEstatus()));</span>
+<span class="nc" id="L299">			listaDos.put(28, safeValue(norma.getIddispositivo()));</span>
+
+<span class="nc" id="L301">			listaRegistrosDos.add(listaDos);</span>
+<span class="nc" id="L302">			UtilidadesCommons.escribirMensajeEnLog(listaDos.toString());</span>
+<span class="nc" id="L303">		}</span>
+
+<span class="nc" id="L305">		return listaRegistrosDos;</span>
+	}
+
+	private static String safeValue(String value) {
+<span class="nc bnc" id="L309" title="All 2 branches missed.">		return value != null ? value.trim() : &quot;&quot;;</span>
+	}
+
+	private static String asignarCampo(JsonNode nodo, String campo) {
+<span class="nc bnc" id="L313" title="All 4 branches missed.">		if (nodo != null &amp;&amp; nodo.has(campo)) {</span>
+<span class="nc" id="L314">			return nodo.path(campo).asText(&quot;&quot;);</span>
+		} else {
+<span class="nc" id="L316">			UtilidadesCommons.escribirMensajeEnLog(&quot;Campo '&quot; + campo + &quot;' no encontrado en el mensaje&quot;);</span>
+<span class="nc" id="L317">			return &quot;&quot;;</span>
+		}
+	}
+
+
+	/**
+	 * 
+	 * Descripcion del metodo: Muestra los detalles del response creado al insertar datos sql
+	 * 
+	 * @author 10050796
+	 * 
+	 * @param response : EntResponseBD
+	 * @param mensajeSp : StringBuilder
+	 * @param detalleMensajeSp : StringBuilder
+	 * 
+	 * @return tipo de metodo : void (sin retorno)
+	 * @throws SQLException, SQLException
+	 * 
+	 */
+	private static void logdetalleResponse(EntResponseBD response) {
+
+<span class="nc" id="L338">		String mensaje = &quot;Mensaje: &quot; + response.getMensaje();</span>
+<span class="nc" id="L339">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+
+<span class="nc" id="L341">		mensaje = &quot;Total de inserciones: &quot; + response.getConteoUno();</span>
+<span class="nc" id="L342">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+
+
+
+<span class="nc" id="L346">	}</span>
+
+	/**
+	 * 
+	 * Descripcion del metodo: Recibe una exception y regresa el toString() de la exception.
+	 * 
+	 * @author 10050796
+	 * 
+	 * @param e : Exception
+	 * 
+	 * @return e.toString, null : String
+	 * 
+	 */
+	private static String getMessageException(Exception e) {
+<span class="nc bnc" id="L360" title="All 2 branches missed.">		if(e != null) {</span>
+<span class="nc" id="L361">			return e.toString();</span>
+		}
+		else {
+<span class="nc" id="L364">			return &quot;LA EXCEPCION ES NULL&quot;;</span>
+		}
+	}
+
+
+
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

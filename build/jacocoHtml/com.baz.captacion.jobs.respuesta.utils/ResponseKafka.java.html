@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ResponseKafka.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SRVSolResPortaKafka</a> &gt; <a href="index.source.html" class="el_package">com.baz.captacion.jobs.respuesta.utils</a> &gt; <span class="el_source">ResponseKafka.java</span></div><h1>ResponseKafka.java</h1><pre class="source lang-java linenums">package com.baz.captacion.jobs.respuesta.utils;
+
+public class ResponseKafka {
+	
+	private String mensaje;
+	private Boolean estatus;
+	private String topico;
+	private int numRegistros;
+	private int numMensajesEnviados;
+	
+	public ResponseKafka() {
+<span class="nc" id="L12">		super();</span>
+<span class="nc" id="L13">	}</span>
+
+	public ResponseKafka(String mensaje, Boolean estatus, String topico, int numRegistros,
+			int numMensajesEnviados) {
+<span class="nc" id="L17">		super();</span>
+<span class="nc" id="L18">		this.mensaje = mensaje;</span>
+<span class="nc" id="L19">		this.estatus = estatus;</span>
+<span class="nc" id="L20">		this.topico = topico;</span>
+<span class="nc" id="L21">		this.numRegistros = numRegistros;</span>
+<span class="nc" id="L22">		this.numMensajesEnviados = numMensajesEnviados;</span>
+<span class="nc" id="L23">	}</span>
+
+	public String getMensaje() {
+<span class="nc" id="L26">		return mensaje;</span>
+	}
+
+	public void setMensaje(String mensaje) {
+<span class="nc" id="L30">		this.mensaje = mensaje;</span>
+<span class="nc" id="L31">	}</span>
+
+	public Boolean getEstatus() {
+<span class="nc" id="L34">		return estatus;</span>
+	}
+
+	public void setEstatus(Boolean estatus) {
+<span class="nc" id="L38">		this.estatus = estatus;</span>
+<span class="nc" id="L39">	}</span>
+
+	public String getTopico() {
+<span class="nc" id="L42">		return topico;</span>
+	}
+
+	public void setTopico(String topico) {
+<span class="nc" id="L46">		this.topico = topico;</span>
+<span class="nc" id="L47">	}</span>
+
+	public int getNumRegistros() {
+<span class="nc" id="L50">		return numRegistros;</span>
+	}
+
+	public void setNumRegistros(int numRegistros) {
+<span class="nc" id="L54">		this.numRegistros = numRegistros;</span>
+<span class="nc" id="L55">	}</span>
+
+	public int getNumMensajesEnviados() {
+<span class="nc" id="L58">		return numMensajesEnviados;</span>
+	}
+
+	public void setNumMensajesEnviados(int numMensajesEnviados) {
+<span class="nc" id="L62">		this.numMensajesEnviados = numMensajesEnviados;</span>
+<span class="nc" id="L63">	}</span>
+
+	@Override
+	public String toString() {
+<span class="nc" id="L67">		return &quot;ResponseKafkaTasasMasivas [ Mensaje: &quot; + mensaje + &quot;, Estatus: &quot; + estatus + &quot;, Topico: &quot; + topico</span>
+				+ &quot;, Total de registros: &quot; + numRegistros + &quot;, Mensajes enviados: &quot; + numMensajesEnviados + &quot; ]&quot;;
+	}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Propiedades.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SRVSolResPortaKafka</a> &gt; <a href="index.source.html" class="el_package">com.baz.adn.configuracion</a> &gt; <span class="el_source">Propiedades.java</span></div><h1>Propiedades.java</h1><pre class="source lang-java linenums">package com.baz.adn.configuracion;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Properties;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import org.apache.commons.lang3.StringUtils;
+
+import com.bancoazteca.captacion.log.cntrl.LogueoDetalle;
+import com.baz.captacion.jobs.commons.excepciones.PropiedadesExcepcion;
+import com.baz.captacion.jobs.commons.utilidades.ConstantesCommons;
+import com.baz.captacion.jobs.respuesta.utils.Constantes;
+
+/**
+ * Clase que contiene los metodos necesarios para lectura
+ * del archivo de properties y para la obtencion de las 
+ * propiedades en base a su clave.
+ * @author Marco Antonio Lara de la Cruz
+ * @version 0.0.1
+ *
+ */
+public class Propiedades {
+
+  // Variable en donde cargaremos el Properties
+<span class="fc" id="L29">  private static final Properties props = new Properties();</span>
+<span class="fc" id="L30">  private static final Logger LOGGER = Logger.getLogger(Propiedades.class.getName());</span>
+
+  /**
+   * Constructor sin parametros que carga el properties 
+   * definido en la clase de Configuraciones
+   */
+  public Propiedades() {
+<span class="fc" id="L37">    this(Configuraciones.PROPERTIES_ADMIN);</span>
+<span class="fc" id="L38">  }</span>
+
+  /**
+   * Constructor que inicializa la carga de un archivo de properties
+   * @param nombreArchivo Nombre del archivo de properties
+   */
+<span class="fc" id="L44">  public Propiedades(String nombreArchivo) {</span>
+<span class="fc" id="L45">    cargaArchivoProperties(nombreArchivo);</span>
+<span class="fc" id="L46">  }</span>
+
+  /**
+   * Metodo que realiza la carga del properties en la variable 
+   * estatica props
+   * @param archivo Nombre del archivo de properties
+   */
+  private void cargaArchivoProperties(String archivo) {
+<span class="nc" id="L54">    try (FileInputStream file = new FileInputStream(Propiedades.obtenRutaProperties() + archivo);</span>
+<span class="nc" id="L55">        InputStreamReader inputStreamReader = new InputStreamReader(file, StandardCharsets.UTF_8)) {</span>
+<span class="nc" id="L56">      props.load(inputStreamReader);</span>
+    }
+<span class="fc" id="L58">    catch (Exception ex) {</span>
+<span class="fc" id="L59">      LogueoDetalle.logExcepcion(&quot;Ocurrio un error al cargar las propiedades de configuraciÃ³n&quot;,</span>
+          &quot;cargaArchivoProperties&quot;, Propiedades.class, ex);
+<span class="fc" id="L61">      LOGGER.log(Level.SEVERE,Constantes.TIPO_ESTATUS_ERROR,ex);</span>
+<span class="nc" id="L62">    }</span>
+<span class="fc" id="L63">  }</span>
+  
+  /**
+   * Metodo especifico que se ocupa para obtener la definicion de un SP en 
+   * base a su clave.
+   * @param identificador Clave de operacion del SP
+   * @return Devuelve la cadena con la definicion del SP
+   * @throws PropiedadesExcepcion
+   */
+  public String obtenBaseDatos(String identificador) {
+<span class="nc" id="L73">    String parametro = obtenValorParametro(ConstantesCommons.PROPERTIES_SECCION_BASE_DATOS, identificador);</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">    if (StringUtils.isBlank(parametro)) {</span>
+<span class="nc" id="L75">      throw new IllegalArgumentException(&quot;OcurriÃ³ un error al obtener la propiedad.&quot;);</span>
+    }
+<span class="nc" id="L77">    return parametro;</span>
+  }
+
+  /**
+   * Metodo que obtiene el valor de una propiedad en base a su 
+   * seccion.identificador
+   * @param seccion Seccion en el properties
+   * @param identificador Identificador de la propiedad
+   * @return Devuelve el valor de la propiedad
+   * @throws PropiedadesExcepcion
+   */
+  public String obtenValorParametro(String seccion, String identificador) {
+<span class="fc" id="L89">    String property = props.getProperty(seccion + ConstantesCommons.CARACTERES.PUNTO + identificador);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">    if (property == null) {</span>
+<span class="fc" id="L91">      throw new IllegalArgumentException(&quot;OcurriÃ³ un error al obtener la propiedad.&quot;);</span>
+    }
+<span class="nc" id="L93">    return property.trim();</span>
+  }
+
+  /**
+   * Metodo que obtiene la ruta absoluta en donde se encuentra el archivo
+   * de properties.
+   * @return Devulve la cadena con la ruta absoluta en donde se encuentra el archivo
+   */
+  private static String obtenRutaProperties() {
+<span class="fc" id="L102">    return System.getProperty(ConstantesCommons.DIR_CONFIG_BASE) </span>
+    		+ File.separator + ConstantesCommons.RUTA_CONFIG + File.separator;
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

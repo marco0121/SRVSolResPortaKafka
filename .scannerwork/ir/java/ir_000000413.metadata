@@ -1,0 +1,9 @@
+com.baz.captacion.jobs.portabilidad.ctrl.CargaSolicitudesPortaCtrl#mostrarResponseKafka(Lcom/baz/captacion/jobs/portabilidad/utils/ResponseKafka;)V
+false
+2770ba6769c96f7c4321c207d75b4a76
+com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons#escribirMensajeEnLog(Ljava/lang/String;)V
+==
+getEstatus com.baz.captacion.jobs.portabilidad.utils.ResponseKafka#getEstatus()Ljava/lang/Boolean;
+getMensaje com.baz.captacion.jobs.portabilidad.utils.ResponseKafka#getMensaje()Ljava/lang/String;
+getNumRegistros com.baz.captacion.jobs.portabilidad.utils.ResponseKafka#getNumRegistros()I
+getTopico com.baz.captacion.jobs.portabilidad.utils.ResponseKafka#getTopico()Ljava/lang/String;

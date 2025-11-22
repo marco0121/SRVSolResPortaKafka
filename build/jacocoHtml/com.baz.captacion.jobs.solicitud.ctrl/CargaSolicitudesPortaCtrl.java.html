@@ -1,0 +1,628 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CargaSolicitudesPortaCtrl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SRVSolResPortaKafka</a> &gt; <a href="index.source.html" class="el_package">com.baz.captacion.jobs.solicitud.ctrl</a> &gt; <span class="el_source">CargaSolicitudesPortaCtrl.java</span></div><h1>CargaSolicitudesPortaCtrl.java</h1><pre class="source lang-java linenums">package com.baz.captacion.jobs.solicitud.ctrl;
+
+import java.io.File;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.sql.Array;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Struct;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+
+import org.apache.kafka.clients.consumer.Consumer;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.clients.consumer.ConsumerRecords;
+import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.common.KafkaException;
+import org.apache.kafka.common.errors.AuthenticationException;
+import org.apache.kafka.common.serialization.StringDeserializer;
+
+import com.baz.adn.configuracion.Propiedades;
+import com.baz.captacion.jobs.commons.helper.MailHelper;
+import com.baz.captacion.jobs.commons.utilidades.ConstantesCommons;
+import com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons;
+import com.baz.captacion.jobs.solicitud.dao.CargaSolicitudesPortaDao;
+import com.baz.captacion.jobs.solicitud.entity.Portabilidad;
+import com.baz.captacion.jobs.solicitud.helper.ProcesarMensajesHelper;
+import com.baz.captacion.jobs.solicitud.utils.Constantes;
+import com.baz.captacion.jobs.solicitud.utils.EntResponse;
+import com.baz.captacion.jobs.solicitud.utils.EntResponseBD;
+import com.baz.captacion.jobs.solicitud.utils.Response;
+import com.baz.captacion.jobs.solicitud.utils.ResponseKafka;
+import com.baz.captacion.jobs.solicitud.utils.UtilidadesBD;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+public class CargaSolicitudesPortaCtrl {
+
+<span class="nc" id="L44">	private static Map&lt;String, String&gt; exceptionsKafka = inicializaExceptions();</span>
+<span class="nc" id="L45">	private static String mensajeError = null;</span>
+	private static final String MSG_ERR_USUARIO = &quot;OcurriÃ³ un problema al cargar el archivo.&quot;;
+<span class="nc" id="L47">	private static List&lt;String&gt; mensajesRecibidos = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L48">	private static int numMensajesRecibidos = 0;</span>
+<span class="nc" id="L49">	private static EntResponseBD responseEnviarTablaTemporal = new EntResponseBD();</span>
+<span class="nc" id="L50">	private static Consumer&lt;String, String&gt; consumer = null;</span>
+
+	private CargaSolicitudesPortaCtrl() {
+		super();
+	}
+
+	public static List&lt;String&gt; getMensajesRecibidos() {
+<span class="nc" id="L57">		return mensajesRecibidos;</span>
+	}
+	
+	public static Consumer&lt;String, String&gt; getConsumer() {
+<span class="nc" id="L61">		return consumer;</span>
+	}
+
+	public static int getNumMensajesRecibidos() {
+<span class="nc" id="L65">		return numMensajesRecibidos;</span>
+	}
+
+	public static EntResponseBD getResponseEnviarTablaTemporal() {
+<span class="nc" id="L69">		return responseEnviarTablaTemporal;</span>
+	}
+
+	/**
+	 * 
+	 * Descripcion del metodo: Ejecuta y muestra logs para truncar tabla temporal.
+	 * 
+	 * @author 10050796
+	 * 
+	 * @param claveSp : String
+	 * 
+	 * @return void
+	 * 
+	 */
+	public static Response truncarTabla(String claveSp) {
+<span class="nc" id="L84">		String mensaje = &quot;&quot;;</span>
+		// Truncar la tabla temporal
+<span class="nc" id="L86">		Response responseTruncarTabla = CargaSolicitudesPortaDao.truncarTabla(claveSp);</span>
+		// Agregar mensaje a log en consola con el codigo del SP de truncar tabla temporal
+<span class="nc" id="L88">		mensaje = &quot;Codigo de operacion: &quot; + responseTruncarTabla.getCodigoOperacion();</span>
+<span class="nc" id="L89">		UtilidadesCommons.escribirMensajeEnLog(mensaje); </span>
+<span class="nc" id="L90">		mensaje = &quot;Mensaje de truncado: &quot; + responseTruncarTabla.getMensaje();</span>
+<span class="nc" id="L91">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+		// Verificar que responda el sp con exito
+<span class="nc bnc" id="L93" title="All 2 branches missed.">		if (responseTruncarTabla.getCodigoOperacion() == ConstantesCommons.NUMERO.UNO) {</span>
+<span class="nc" id="L94">			mensaje = &quot;Tabla truncada exitosamente.&quot;;</span>
+<span class="nc" id="L95">			UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+		} 
+		else {
+<span class="nc" id="L98">			mensaje = &quot;Error al truncar la tabla. &quot;;</span>
+<span class="nc" id="L99">			UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+		}
+<span class="nc" id="L101">		return responseTruncarTabla;</span>
+	}
+
+	/**
+	 * 
+	 * Descripcion del metodo: Metodo que ejecuta SP PROCEDURE SP_REPORTE_PORTA 
+	 * 
+	 * @author 10050796
+	 * 
+	 * @param claveSp : String
+	 * 
+	 * @return Response : commons.model.Response
+	 * 
+	 */
+	public static EntResponseBD realizarMergeTabla(String claveSp) {
+<span class="nc" id="L116">		String mensaje = &quot;&quot;;</span>
+<span class="nc" id="L117">		EntResponseBD responseEnviarTablaTemporal = CargaSolicitudesPortaDao.realizarMerge(claveSp);</span>
+		// Agregar mensaje a log en consola con el codigo del SP 
+<span class="nc" id="L119">		mensaje = &quot;Regresando de ejecutar SP con codigo de operacion: &quot; + responseEnviarTablaTemporal.getCodigoOperacion();</span>
+<span class="nc" id="L120">		UtilidadesCommons.escribirMensajeEnLog(mensaje);  </span>
+<span class="nc" id="L121">		mensaje = &quot;Mensaje de merge: &quot; + responseEnviarTablaTemporal.getMensaje();</span>
+<span class="nc" id="L122">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+<span class="nc" id="L123">		mensaje = &quot;Registros insertados: &quot; + responseEnviarTablaTemporal.getConteoUno();</span>
+<span class="nc" id="L124">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+<span class="nc" id="L125">		mensaje = &quot;Registros no insertados: &quot; + responseEnviarTablaTemporal.getConteoDos();</span>
+<span class="nc" id="L126">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+		// Verificar que responda el sp con exito
+<span class="nc bnc" id="L128" title="All 2 branches missed.">		if (responseEnviarTablaTemporal.getCodigoOperacion() == ConstantesCommons.NUMERO.UNO) {</span>
+<span class="nc" id="L129">			mensaje = &quot;SP ejecutado con exito.&quot;;</span>
+<span class="nc" id="L130">			UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+		} 
+		else {
+<span class="nc" id="L133">			mensaje = &quot;Error al ejecutar SP: &quot; + claveSp;</span>
+<span class="nc" id="L134">			UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+		}
+<span class="nc" id="L136">		return responseEnviarTablaTemporal;</span>
+	}
+
+	/**
+	 * Consume mensajes de un topico en especifico.
+	 * 
+	 * nombreTopico: nombre del topico del cual se consumen los mensajes.
+	 * 
+	 * @param nombreTopico 
+	 * 
+	 * @return EntResponse()
+	 */
+	public static EntResponse consumer(String nombreTopico) {
+
+<span class="nc" id="L150">		String mensaje = null;</span>
+<span class="nc" id="L151">		List&lt;String&gt; camposTabla = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L152">		ResponseKafka responseKafka = null;</span>
+<span class="nc" id="L153">		mensajeError = &quot;&quot;;</span>
+		try { 
+			// Configurar consumidor de Kafka
+<span class="nc" id="L156">			consumer = configurarConsumidor();</span>
+<span class="nc" id="L157">			mensaje = &quot;INICIANDO CONSUMO DE MENSAJES DEL TOPICO: &quot; + nombreTopico;</span>
+<span class="nc" id="L158">			UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+
+			// Consumir mensajes
+<span class="nc" id="L161">			mensajesRecibidos = consumirMensaje(consumer, nombreTopico);</span>
+<span class="nc" id="L162">			numMensajesRecibidos = mensajesRecibidos.size();</span>
+
+<span class="nc bnc" id="L164" title="All 2 branches missed.">			if (numMensajesRecibidos &gt; 0) {</span>
+<span class="nc" id="L165">				mensaje = &quot;INFORMACIÃ“N RECIBIDA EXITOSAMENTE DESDE EL TOPICO DE KAFKA&quot;;</span>
+<span class="nc" id="L166">				responseKafka = new ResponseKafka(mensaje, true, nombreTopico, numMensajesRecibidos, 0);</span>
+<span class="nc" id="L167">				mostrarResponseKafka(responseKafka);</span>
+<span class="nc" id="L168">				camposTabla = crearListaRegistros(mensajesRecibidos);</span>
+				// Enviar registros a la tabla temporal
+<span class="nc" id="L170">				responseEnviarTablaTemporal = enviarRegistrosTabla(camposTabla, responseEnviarTablaTemporal);</span>
+			} 
+			else {
+<span class="nc" id="L173">				mensaje = &quot;NO SE RECIBIERON MENSAJES DESDE EL TOPICO DE KAFKA&quot;;</span>
+<span class="nc" id="L174">				responseEnviarTablaTemporal.setCodigoOperacion(Constantes.UNO);</span>
+<span class="nc bnc" id="L175" title="All 2 branches missed.">				if(!mensajeError.equals(&quot;&quot;)) {</span>
+<span class="nc" id="L176">					mensaje = mensaje + &quot; | &quot; + mensajeError;</span>
+				}
+<span class="nc" id="L178">				responseKafka = new ResponseKafka(mensaje, false, nombreTopico, numMensajesRecibidos, 0);</span>
+<span class="nc" id="L179">				mostrarResponseKafka(responseKafka);</span>
+			}
+<span class="nc" id="L181">			UtilidadesCommons.escribirMensajeEnLog(responseKafka.toString());</span>
+		} 
+<span class="nc" id="L183">		catch (AuthenticationException e) {</span>
+<span class="nc" id="L184">			mensaje = &quot;ERROR DE AUTENTICACIÃ“N: Fallo al validar certificados o credenciales. Detalles: &quot; + e.getMessage() + &quot; | &quot; + mensajeError;</span>
+<span class="nc" id="L185">			e.printStackTrace();</span>
+<span class="nc" id="L186">			responseKafka = new ResponseKafka(mensaje, false, nombreTopico, numMensajesRecibidos, 0);</span>
+<span class="nc" id="L187">			mostrarResponseKafka(responseKafka);</span>
+		} 
+<span class="nc" id="L189">		catch (KafkaException e) {</span>
+<span class="nc" id="L190">			mensaje = &quot;ERROR DE KAFKA: Problemas al consumir mensajes del tÃ³pico. Detalles: &quot; + e.getMessage() + &quot; | &quot; + mensajeError;</span>
+<span class="nc" id="L191">			e.printStackTrace();</span>
+<span class="nc" id="L192">			responseKafka = new ResponseKafka(mensaje, false, nombreTopico, numMensajesRecibidos, 0);</span>
+<span class="nc" id="L193">			mostrarResponseKafka(responseKafka);</span>
+		} 
+<span class="nc" id="L195">		catch (Exception e) {</span>
+<span class="nc" id="L196">			mensaje = &quot;ERROR GENERAL AL RECIBIR INFORMACIÃ“N DEL TÃ“PICO DE KAFKA: &quot; + e.getMessage() + &quot; | &quot; + mensajeError;</span>
+<span class="nc" id="L197">			e.printStackTrace();</span>
+<span class="nc" id="L198">			responseKafka = new ResponseKafka(mensaje, false, nombreTopico, numMensajesRecibidos, 0);</span>
+<span class="nc" id="L199">			mostrarResponseKafka(responseKafka);</span>
+<span class="nc" id="L200">		}</span>
+
+		// Retornar respuesta
+		EntResponse response;
+<span class="nc bnc" id="L204" title="All 4 branches missed.">		if(Boolean.TRUE.equals(responseKafka.getEstatus()) &amp;&amp; responseEnviarTablaTemporal.getCodigoOperacion() == 1) {</span>
+<span class="nc" id="L205">			response = new EntResponse(</span>
+					1, 
+					&quot;Exito&quot;, 
+					&quot;Proceso ejecutado con exito&quot;, 
+<span class="nc" id="L209">					&quot;Mensajes recibidos de kafka: &quot; + camposTabla.size() + &quot; | &quot; + &quot;Mensajes enviados a TT: &quot; + responseEnviarTablaTemporal.getConteoUno(),</span>
+					null);
+		} else {
+<span class="nc" id="L212">			response = new EntResponse(</span>
+					0, 
+					&quot;Error&quot;, 
+<span class="nc" id="L215">					&quot;Ocurrio un error inesperado: &quot; + responseKafka.getMensaje() + &quot; | &quot; + responseEnviarTablaTemporal.getMensaje(), </span>
+<span class="nc" id="L216">					&quot;Mensajes recibidos de kafka: &quot; + camposTabla.size() + &quot; | &quot; + &quot;Mensajes enviados a TT: &quot; + responseEnviarTablaTemporal.getConteoUno(),</span>
+					null);
+		}
+<span class="nc" id="L219">		return response;</span>
+	}
+
+	private static EntResponseBD enviarRegistrosTabla(List&lt;String&gt; registrosConsumer, EntResponseBD responseInsertarArray) {
+<span class="nc" id="L223">		int tamArregloObject = Constantes.ONCE;</span>
+<span class="nc" id="L224">		Connection conexionBd = null;</span>
+<span class="nc" id="L225">		Struct[] arregloStructObject = new Struct[registrosConsumer.size()];</span>
+<span class="nc" id="L226">		int contadorStruct = 0;</span>
+<span class="nc" id="L227">		Array sqlArray = null;</span>
+
+		try {
+<span class="nc" id="L230">			Map&lt;String, String&gt; mapaPropiedadesBd = ProcesarMensajesHelper.obtenerPropiedadesBd(</span>
+					Constantes.SECCION_PROYECTO_REPORTE,
+					Constantes.DESCRIPCION_OBJETO, 
+					Constantes.DESCRIPCION_TABLA, 
+					Constantes.SP_00002,
+					Constantes.PROPERTIES_SECCION_BASE_DATOS);
+
+<span class="nc" id="L237">			conexionBd = UtilidadesBD.obtenerConexionBd(</span>
+<span class="nc" id="L238">					mapaPropiedadesBd.get(Constantes.CONEXIONBD),</span>
+<span class="nc" id="L239">					mapaPropiedadesBd.get(Constantes.USUARIOBD),</span>
+<span class="nc" id="L240">					mapaPropiedadesBd.get(Constantes.CONTRASENIABD));</span>
+
+<span class="nc bnc" id="L242" title="All 2 branches missed.">			for (String linea : registrosConsumer) {</span>
+<span class="nc" id="L243">				Object[] arregloDeObjectos = ProcesarMensajesHelper.crearArregloDeObjetosConsumer(linea, tamArregloObject);</span>
+				try {
+<span class="nc" id="L245">					Struct structObject = conexionBd.createStruct(</span>
+<span class="nc" id="L246">							mapaPropiedadesBd.get(Constantes.DESCRIPCION_OBJETO),</span>
+							arregloDeObjectos);
+<span class="nc" id="L248">					arregloStructObject[contadorStruct++] = structObject;</span>
+				} 
+<span class="nc" id="L250">				catch (SQLException e) {</span>
+<span class="nc" id="L251">					UtilidadesBD.cerrarConexionBd(conexionBd, MSG_ERR_USUARIO);</span>
+<span class="nc" id="L252">					UtilidadesCommons.escribirMensajeEnLog(&quot;Error al crear Struct: &quot; + getMessageException(e));</span>
+<span class="nc" id="L253">					return responseInsertarArray;</span>
+<span class="nc" id="L254">				}</span>
+<span class="nc" id="L255">			}</span>
+
+<span class="nc" id="L257">			UtilidadesCommons.escribirMensajeEnLog(&quot;Creando SQL Array con &quot; + contadorStruct + &quot; Objetos&quot;);</span>
+<span class="nc" id="L258">			sqlArray = UtilidadesBD.crearSqlArray(conexionBd, arregloStructObject,</span>
+<span class="nc" id="L259">					mapaPropiedadesBd.get(Constantes.DESCRIPCION_TABLA));</span>
+
+<span class="nc" id="L261">			UtilidadesCommons.escribirMensajeEnLog(&quot;SQL Array creado correctamente.&quot;);</span>
+<span class="nc" id="L262">			UtilidadesCommons.escribirMensajeEnLog(&quot;Iniciando inserciÃ³n de SQL Array en el SP&quot;);</span>
+
+<span class="nc" id="L264">			responseInsertarArray = CargaSolicitudesPortaDao.insertarArraySql(</span>
+					sqlArray,
+					conexionBd,
+<span class="nc" id="L267">					mapaPropiedadesBd.get(Constantes.DEFINICION_SP),</span>
+					&quot;Registros de consumidor&quot;);
+
+<span class="nc" id="L270">			UtilidadesCommons.escribirMensajeEnLog(&quot;Finalizando inserciÃ³n de SQL Array en el SP&quot;);</span>
+<span class="nc" id="L271">			logdetalleResponse(responseInsertarArray);</span>
+
+		} 
+<span class="nc" id="L274">		catch (SQLException e) {</span>
+<span class="nc" id="L275">			UtilidadesBD.cerrarConexionBd(conexionBd, MSG_ERR_USUARIO);</span>
+<span class="nc" id="L276">			UtilidadesCommons.escribirMensajeEnLog(&quot;Error general SQL: &quot; + getMessageException(e));</span>
+<span class="nc" id="L277">		}</span>
+<span class="nc" id="L278">		return responseInsertarArray;</span>
+	}
+
+	private static List&lt;String&gt; crearListaRegistros(List&lt;String&gt; mensajesConsumer) {
+<span class="nc" id="L282">		List&lt;Portabilidad&gt; datos = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L283" title="All 2 branches missed.">		for (String msn : mensajesConsumer) {</span>
+			try {
+<span class="nc" id="L285">				Portabilidad portabilidad = new Portabilidad();</span>
+<span class="nc" id="L286">				ObjectMapper mapper = new ObjectMapper();</span>
+<span class="nc" id="L287">				JsonNode root = mapper.readTree(msn);</span>
+<span class="nc" id="L288">				JsonNode encabezado = root.path(&quot;encabezado&quot;);</span>
+<span class="nc" id="L289">				JsonNode detalle = root.path(&quot;detalle&quot;);</span>
+<span class="nc" id="L290">				JsonNode porta = detalle.path(&quot;portabilidad&quot;);</span>
+<span class="nc bnc" id="L291" title="All 8 branches missed.">				if (root.has(&quot;encabezado&quot;) &amp;&amp; detalle.has(&quot;cabecero&quot;) &amp;&amp; detalle.has(&quot;portabilidad&quot;) &amp;&amp; detalle.has(&quot;resumen&quot;)) {</span>
+<span class="nc" id="L292">					portabilidad.setIdSucursal(asignarCampo(porta, &quot;idSucursal&quot;));</span>
+<span class="nc" id="L293">					portabilidad.setIdEmpleado(asignarCampo(porta, &quot;idEmpleado&quot;));</span>
+<span class="nc" id="L294">					portabilidad.setFolioSolicitud(asignarCampo(porta, &quot;folioSolicitud&quot;));</span>
+<span class="nc" id="L295">					portabilidad.setNombreNominado(asignarCampo(porta, &quot;nombreNominado&quot;));</span>
+<span class="nc" id="L296">					portabilidad.setCurp(asignarCampo(porta, &quot;curp&quot;));</span>
+<span class="nc" id="L297">					portabilidad.setRfc(asignarCampo(porta, &quot;rfc&quot;));</span>
+<span class="nc" id="L298">					portabilidad.setFechaRegistro(asignarCampo(porta, &quot;fechaRegistro&quot;));</span>
+<span class="nc" id="L299">					portabilidad.setCanalOrigen(asignarCampo(encabezado, &quot;canalOrigen&quot;));</span>
+<span class="nc" id="L300">					datos.add(portabilidad);</span>
+				}
+			} 
+<span class="nc" id="L303">			catch (Exception e) {</span>
+<span class="nc" id="L304">				UtilidadesCommons.escribirMensajeEnLog(&quot;Error procesando mensaje: &quot; + e.getMessage());</span>
+<span class="nc" id="L305">			}</span>
+<span class="nc" id="L306">		}</span>
+<span class="nc" id="L307">		List&lt;String&gt; listaRegistros = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L308" title="All 2 branches missed.">		for (Portabilidad porta : datos) {</span>
+<span class="nc" id="L309">			String registro = porta.getIdSucursal() + &quot;|&quot; +</span>
+<span class="nc" id="L310">					porta.getIdEmpleado() + &quot;|&quot; +</span>
+<span class="nc" id="L311">					porta.getFolioSolicitud() + &quot;|&quot; +</span>
+<span class="nc" id="L312">					porta.getNombreNominado() + &quot;|&quot; +</span>
+<span class="nc" id="L313">					porta.getCurp() + &quot;|&quot; +</span>
+<span class="nc" id="L314">					porta.getRfc() + &quot;|&quot; +</span>
+<span class="nc" id="L315">					porta.getFechaRegistro() + &quot;|&quot; +</span>
+<span class="nc" id="L316">					porta.getClaveAceptacionRechazo() + &quot;|&quot; +</span>
+<span class="nc" id="L317">					porta.getFechaAceptacionRechazo() + &quot;|&quot; +</span>
+<span class="nc" id="L318">					porta.getCanalOrigen() + &quot;|&quot; +</span>
+<span class="nc" id="L319">					porta.getCanalOperacion();</span>
+<span class="nc" id="L320">			listaRegistros.add(registro);</span>
+<span class="nc" id="L321">		}</span>
+<span class="nc" id="L322">		return listaRegistros;</span>
+	}
+
+	private static String asignarCampo(JsonNode nodo, String campo) {
+<span class="nc bnc" id="L326" title="All 2 branches missed.">		if (nodo.has(campo)) {</span>
+<span class="nc" id="L327">			return nodo.path(campo).asText();</span>
+		} 
+		else {
+<span class="nc" id="L330">			UtilidadesCommons.escribirMensajeEnLog(&quot;Campo '&quot; + campo + &quot;' no encontrado en el mensaje&quot;);</span>
+<span class="nc" id="L331">			return null;</span>
+		}
+	}
+
+	/**
+	 * Obtiene la configuraciÃ³n del consumidor
+	 * 
+	 * @return Consumer&lt;String, String&gt;
+	 */
+	private static Consumer&lt;String, String&gt; configurarConsumidor() throws KafkaException {
+
+<span class="nc" id="L342">		Properties props = new Properties();</span>
+<span class="nc" id="L343">		Propiedades properties = new Propiedades();</span>
+		// Obtener la carpeta superior del directorio base
+<span class="nc" id="L345">		String basePath = System.getProperty(Constantes.DIR_CONFIG_BASE);</span>
+<span class="nc" id="L346">		File baseDir = new File(basePath);</span>
+<span class="nc" id="L347">		String parentPath = baseDir + &quot;/config/resources/&quot;;</span>
+<span class="nc" id="L348">		parentPath = parentPath.replace(&quot;/&quot;, File.separator);</span>
+
+<span class="nc" id="L350">		String brokers = null;</span>
+<span class="nc" id="L351">		String clientId = null;</span>
+<span class="nc" id="L352">		String groupId = null;</span>
+<span class="nc" id="L353">		boolean banderaProperties = false;</span>
+
+		try {
+<span class="nc" id="L356">			brokers = CargaSolicitudesPortaDao.realizarConsultaParametros(&quot;FQDN_BROKERS_KAFKA_PORTABILIDAD&quot;).get(0);</span>
+<span class="nc" id="L357">			clientId = CargaSolicitudesPortaDao.realizarConsultaParametros(&quot;CLIENT_ID_PORTABILIDAD&quot;).get(0);</span>
+<span class="nc" id="L358">			groupId = CargaSolicitudesPortaDao.realizarConsultaParametros(&quot;GROUP_ID_PORTABILIDAD&quot;).get(0);</span>
+		}
+<span class="nc" id="L360">		catch(IndexOutOfBoundsException e) {</span>
+<span class="nc" id="L361">			UtilidadesCommons.escribirMensajeEnLog(&quot;No se encontro informacion en la tabla de parametros&quot;);</span>
+<span class="nc" id="L362">			banderaProperties = true;</span>
+<span class="nc" id="L363">		}</span>
+
+<span class="nc bnc" id="L365" title="All 2 branches missed.">		if(brokers == null) {</span>
+<span class="nc" id="L366">			brokers = properties.obtenValorParametro(</span>
+					Constantes.SECCION_KAFKA, 
+					Constantes.BROKERS);
+		}
+<span class="nc bnc" id="L370" title="All 2 branches missed.">		if(clientId == null) {</span>
+<span class="nc" id="L371">			clientId = properties.obtenValorParametro(</span>
+					Constantes.SECCION_KAFKA, 
+					Constantes.CLIENTID);
+		}
+<span class="nc bnc" id="L375" title="All 2 branches missed.">		if(groupId == null) {</span>
+<span class="nc" id="L376">			groupId = properties.obtenValorParametro(</span>
+					Constantes.SECCION_KAFKA, 
+					Constantes.GROUPID);
+		}
+
+<span class="nc bnc" id="L381" title="All 2 branches missed.">		if(banderaProperties) {</span>
+<span class="nc" id="L382">			UtilidadesCommons.escribirMensajeEnLog(&quot;Datos de configuracion kafka properties: &quot;);</span>
+<span class="nc" id="L383">			UtilidadesCommons.escribirMensajeEnLog(brokers);</span>
+<span class="nc" id="L384">			UtilidadesCommons.escribirMensajeEnLog(clientId);</span>
+<span class="nc" id="L385">			UtilidadesCommons.escribirMensajeEnLog(groupId);</span>
+		}
+
+<span class="nc" id="L388">		props.put(&quot;bootstrap.servers&quot;, brokers);</span>
+<span class="nc" id="L389">		props.put(&quot;key.deserializer&quot;, StringDeserializer.class.getName());</span>
+<span class="nc" id="L390">		props.put(&quot;value.deserializer&quot;, StringDeserializer.class.getName());</span>
+<span class="nc" id="L391">		props.put(&quot;group.id&quot;, groupId);</span>
+<span class="nc" id="L392">		props.put(&quot;auto.offset.reset&quot;, &quot;earliest&quot;);</span>
+<span class="nc" id="L393">		props.put(&quot;enable.auto.commit&quot;, &quot;false&quot;);</span>
+<span class="nc" id="L394">		props.put(&quot;security.protocol&quot;, &quot;SSL&quot;);</span>
+<span class="nc" id="L395">		props.put(&quot;sasl.mechanism&quot;, &quot;SASL_SSL&quot;);</span>
+<span class="nc" id="L396">		props.put(&quot;ssl.truststore.location&quot;, parentPath + &quot;SISTEMASCENTRALES.truststore.jks&quot;);</span>
+<span class="nc" id="L397">		props.put(&quot;ssl.truststore.password&quot;, &quot;SISTEMASCENTRALES&quot;);</span>
+<span class="nc" id="L398">		props.put(&quot;ssl.keystore.location&quot;, parentPath + &quot;SISTEMASCENTRALES.keystore.jks&quot;);</span>
+<span class="nc" id="L399">		props.put(&quot;ssl.keystore.password&quot;, &quot;SISTEMASCENTRALESkey&quot;);</span>
+<span class="nc" id="L400">		props.put(&quot;ssl.key.password&quot;, &quot;SISTEMASCENTRALESkey&quot;);</span>
+<span class="nc" id="L401">		props.put(&quot;ssl.endpoint.identification.algorithm&quot;, &quot;&quot;);</span>
+<span class="nc" id="L402">		props.put(&quot;client.id&quot;, clientId);</span>
+
+<span class="nc" id="L404">		UtilidadesCommons.escribirMensajeEnLog(&quot;CONFIGURACIÃ“N DEL CONSUMIDOR DE KAFKA COMPLETADA CON Ã‰XITO&quot;);</span>
+<span class="nc" id="L405">		return new KafkaConsumer&lt;&gt;(props);</span>
+	}
+
+	/**
+	 * Consume mensajes como consumidor de Kafka
+	 * 
+	 * Configuracion del consumidor
+	 * Nombre del topico
+	 * 
+	 * @param consumer
+	 * @param nombreTopico
+	 * 
+	 * @return Lista de mensajes en formato JSON
+	 */
+	public static List&lt;String&gt; consumirMensaje(Consumer&lt;String, String&gt; consumer, String nombreTopico) {
+<span class="nc" id="L420">		List&lt;String&gt; mensajesJson = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L421">		consumer.subscribe(Collections.singletonList(nombreTopico));</span>
+		try {
+<span class="nc" id="L423">			ConsumerRecords&lt;String, String&gt; records = consumer.poll(Duration.ofMillis(5000));</span>
+<span class="nc bnc" id="L424" title="All 2 branches missed.">			for (ConsumerRecord&lt;String, String&gt; mensajeKafka : records) {</span>
+<span class="nc" id="L425">				mensajesJson.add(mensajeKafka.value());</span>
+<span class="nc" id="L426">				UtilidadesCommons.escribirMensajeEnLog(&quot;MENSAJE CONSUMIDO DE PARTICIÃ“N &quot; + mensajeKafka.partition() + &quot; CON OFFSET &quot; + mensajeKafka.offset());</span>
+<span class="nc" id="L427">				UtilidadesCommons.escribirMensajeEnLog(&quot;MENSAJE: &quot; + mensajeKafka.value());</span>
+<span class="nc" id="L428">			}</span>
+		} 
+<span class="nc" id="L430">		catch (Exception exception) {</span>
+<span class="nc" id="L431">			mensajeError = manejarError(exception);</span>
+<span class="nc" id="L432">			UtilidadesCommons.escribirMensajeEnLog(mensajeError);</span>
+<span class="nc" id="L433">		}</span>
+<span class="nc" id="L434">		return mensajesJson;</span>
+	}
+
+	/**
+	 * Maneja los errores del consumidor Kafka
+	 * @param e ExcepciÃ³n
+	 * @return DescripciÃ³n del error
+	 */
+	private static String manejarError(Exception e) {
+<span class="nc" id="L443">		StringWriter sw = new StringWriter();</span>
+<span class="nc" id="L444">		PrintWriter pw = new PrintWriter(sw);</span>
+<span class="nc" id="L445">		e.printStackTrace(pw);</span>
+<span class="nc" id="L446">		String stackTraceAsString = sw.toString();</span>
+
+		// Se obtiene el posible error basado en las excepciones registradas
+<span class="nc" id="L449">		String mensaje = obtenerException(stackTraceAsString);</span>
+<span class="nc" id="L450">		UtilidadesCommons.escribirMensajeEnLog(mensajeError);</span>
+<span class="nc" id="L451">		return mensaje;</span>
+	}
+
+	/**
+	 * Obtiene la descripciÃ³n del error basado en el stack trace
+	 * @param stackTrace Stack trace de la excepciÃ³n
+	 * @return DescripciÃ³n del error
+	 */
+	private static String obtenerException(String stackTrace) {
+<span class="nc" id="L460">		String error = &quot;Error desconocido... &quot;;</span>
+<span class="nc bnc" id="L461" title="All 2 branches missed.">		for (Map.Entry&lt;String, String&gt; entry : exceptionsKafka.entrySet()) {</span>
+<span class="nc bnc" id="L462" title="All 2 branches missed.">			if (stackTrace.contains(entry.getKey())) {</span>
+<span class="nc" id="L463">				error = entry.getValue();</span>
+<span class="nc" id="L464">				break;</span>
+			}
+<span class="nc" id="L466">		}</span>
+<span class="nc" id="L467">		return error;</span>
+	}
+
+	/**
+	 * Inicializa un Map con las posibles excepciones de un consumidor Kafka
+	 * @return Map
+	 */
+	private static Map&lt;String, String&gt; inicializaExceptions() {
+<span class="nc" id="L475">		Map&lt;String, String&gt; mapException = new HashMap&lt;&gt;();</span>
+
+		// Excepciones relacionadas con seguridad y autenticaciÃ³n
+<span class="nc" id="L478">		mapException.put(&quot;SSLHandshakeException&quot;, &quot;Error en certificados, verifica el truststore y keystore.&quot;);</span>
+<span class="nc" id="L479">		mapException.put(&quot;SSLException&quot;, &quot;Error en SSL, verifica que las contraseÃ±as sean correctas.&quot;);</span>
+<span class="nc" id="L480">		mapException.put(&quot;AuthenticationException&quot;, &quot;Error de autenticaciÃ³n, verifica usuario y contraseÃ±a en SASL.&quot;);</span>
+<span class="nc" id="L481">		mapException.put(&quot;CertificateExpiredException&quot;, &quot;Certificado expirado, actualiza los certificados SSL/TLS.&quot;);</span>
+<span class="nc" id="L482">		mapException.put(&quot;NoSuchAlgorithmException&quot;, &quot;Error en el algoritmo de cifrado, puede haber un problema con la configuraciÃ³n de seguridad.&quot;);</span>
+
+		// Errores de permisos y autorizaciÃ³n
+<span class="nc" id="L485">		mapException.put(&quot;TopicAuthorizationException&quot;, &quot;Error de permisos, no tienes acceso al tÃ³pico.&quot;);</span>
+<span class="nc" id="L486">		mapException.put(&quot;GroupAuthorizationException&quot;, &quot;Error de permisos, no tienes acceso al grupo de consumidores.&quot;);</span>
+<span class="nc" id="L487">		mapException.put(&quot;ClusterAuthorizationException&quot;, &quot;Error de permisos, no tienes acceso al clÃºster.&quot;);</span>
+
+		// Errores relacionados con consumo de mensajes
+<span class="nc" id="L490">		mapException.put(&quot;WakeupException&quot;, &quot;El consumidor fue despertado prematuramente.&quot;);</span>
+<span class="nc" id="L491">		mapException.put(&quot;CommitFailedException&quot;, &quot;Error al confirmar el desplazamiento, verifica la configuraciÃ³n.&quot;);</span>
+<span class="nc" id="L492">		mapException.put(&quot;NoOffsetForPartitionException&quot;, &quot;No hay desplazamiento registrado para la particiÃ³n.&quot;);</span>
+<span class="nc" id="L493">		mapException.put(&quot;InvalidOffsetException&quot;, &quot;El desplazamiento es invÃ¡lido o inconsistente.&quot;);</span>
+
+		// Errores relacionados con tÃ³picos y particiones
+<span class="nc" id="L496">		mapException.put(&quot;UnknownTopicOrPartitionException&quot;, &quot;Error de tÃ³pico inexistente o problema con las particiones.&quot;);</span>
+<span class="nc" id="L497">		mapException.put(&quot;NotLeaderForPartitionException&quot;, &quot;Error, no hay lÃ­der disponible para la particiÃ³n.&quot;);</span>
+
+		// Errores de conexiÃ³n y disponibilidad
+<span class="nc" id="L500">		mapException.put(&quot;TimeoutException&quot;, &quot;Error de conexiÃ³n, Kafka no responde.&quot;);</span>
+<span class="nc" id="L501">		mapException.put(&quot;NetworkException&quot;, &quot;Error de red, el broker estÃ¡ sobrecargado o hay problemas de conectividad.&quot;);</span>
+<span class="nc" id="L502">		mapException.put(&quot;DisconnectedException&quot;, &quot;El consumidor perdiÃ³ conexiÃ³n con el broker.&quot;);</span>
+<span class="nc" id="L503">		mapException.put(&quot;TransportException&quot;, &quot;Error de transporte al comunicar con el broker.&quot;);</span>
+
+		// Errores de procesamiento de mensajes
+<span class="nc" id="L506">		mapException.put(&quot;RecordDeserializationException&quot;, &quot;Error al deserializar el mensaje, revisa el formato.&quot;);</span>
+<span class="nc" id="L507">		mapException.put(&quot;CorruptRecordException&quot;, &quot;El mensaje estÃ¡ corrupto y no puede ser procesado.&quot;);</span>
+<span class="nc" id="L508">		mapException.put(&quot;OffsetOutOfRangeException&quot;, &quot;El desplazamiento solicitado estÃ¡ fuera de rango.&quot;);</span>
+<span class="nc" id="L509">		mapException.put(&quot;UnsupportedForMessageFormatException&quot;, &quot;El formato del mensaje no es compatible con la versiÃ³n del broker.&quot;);</span>
+
+		// Errores de recursos y almacenamiento
+<span class="nc" id="L512">		mapException.put(&quot;QuotaViolationException&quot;, &quot;El consumidor ha excedido su cuota asignada.&quot;);</span>
+<span class="nc" id="L513">		mapException.put(&quot;UnknownServerException&quot;, &quot;Error desconocido en el servidor.&quot;);</span>
+<span class="nc" id="L514">		mapException.put(&quot;OperationNotAttemptedException&quot;, &quot;La operaciÃ³n no fue intentada debido a condiciones previas.&quot;);</span>
+
+<span class="nc" id="L516">		return mapException;</span>
+	}
+
+	private static void mostrarResponseKafka(ResponseKafka responseKafka) {
+<span class="nc" id="L520">		UtilidadesCommons.escribirMensajeEnLog(&quot;Mensaje: &quot; + responseKafka.getMensaje());</span>
+<span class="nc" id="L521">		UtilidadesCommons.escribirMensajeEnLog(&quot;Estatus: &quot; + responseKafka.getEstatus());</span>
+<span class="nc" id="L522">		UtilidadesCommons.escribirMensajeEnLog(&quot;Topico: &quot; + responseKafka.getTopico());</span>
+<span class="nc" id="L523">		UtilidadesCommons.escribirMensajeEnLog(&quot;Registros consumidos: &quot; + responseKafka.getNumRegistros());</span>
+<span class="nc" id="L524">		UtilidadesCommons.escribirMensajeEnLog(&quot;Mensaje error: &quot; + mensajeError);</span>
+<span class="nc" id="L525">	}</span>
+
+	/**
+	 * 
+	 * Descripcion del metodo: Muestra los detalles del response creado al insertar datos sql
+	 * 
+	 * @author 10050796
+	 * 
+	 * @param response : EntResponseBD
+	 * @param mensajeSp : StringBuilder
+	 * @param detalleMensajeSp : StringBuilder
+	 * 
+	 * @return tipo de metodo : void (sin retorno)
+	 * @throws SQLException, SQLException
+	 * 
+	 */
+	private static void logdetalleResponse(EntResponseBD response) {
+
+<span class="nc" id="L543">		String mensaje = &quot;Mensaje: &quot; + response.getMensaje();</span>
+<span class="nc" id="L544">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+
+<span class="nc" id="L546">		mensaje = &quot;Total de inserciones: &quot; + response.getConteoUno();</span>
+<span class="nc" id="L547">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+
+<span class="nc" id="L549">		mensaje = &quot;Registros fallidos: &quot; + response.getConteoDos();</span>
+<span class="nc" id="L550">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+
+<span class="nc" id="L552">	}</span>
+
+	/**
+	 * 
+	 * Descripcion del metodo: Recibe una exception y regresa el toString() de la exception.
+	 * 
+	 * @author 10050796
+	 * 
+	 * @param e : Exception
+	 * 
+	 * @return e.toString, null : String
+	 * 
+	 */
+	private static String getMessageException(Exception e) {
+<span class="nc bnc" id="L566" title="All 2 branches missed.">		if(e != null) {</span>
+<span class="nc" id="L567">			return e.toString();</span>
+		}
+		else {
+<span class="nc" id="L570">			return &quot;LA EXCEPCION ES NULL&quot;;</span>
+		}
+	}
+
+	public static void enviarEmail(String mensaje, Response responseTruncar, EntResponse responseCargaTT, EntResponseBD responseMerge) {
+
+<span class="nc" id="L576">		Propiedades propiedades = new Propiedades();</span>
+<span class="nc" id="L577">		String seccion = &quot;notificaciones.sistemas.centrales.portabilidad&quot;;</span>
+<span class="nc" id="L578">		String tripeSaltoLinea = &quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&quot;;</span>
+<span class="nc" id="L579">		String bodyInformativo = &quot;Este es un mensaje informativo, favor de no responderlo.&quot;;</span>
+<span class="nc" id="L580">		String body = &quot;&lt;b&gt;Estimados usuarios, se comparte el resultado de carga dashboard solicitudes de portabilidad:&lt;/b&gt;&quot;;</span>
+<span class="nc" id="L581">		String dobleSaltoLinea = &quot;&lt;br&gt;&lt;br&gt;&quot;;</span>
+
+<span class="nc" id="L583">		String bodyTruncarTabla = &quot;Resultado de truncar tabla temporal: &lt;br&gt;&quot; + </span>
+<span class="nc" id="L584">				&quot;&lt;br&gt; CÃ³digo de operaciÃ³n: &quot; + responseTruncar.getCodigoOperacion() + </span>
+<span class="nc" id="L585">				&quot;&lt;br&gt; Mensaje: &quot; + responseTruncar.getMensaje() + &quot;&lt;br&gt;&quot;;</span>
+<span class="nc" id="L586">		String bodyEnviarTablaTemporal = &quot;&lt;br&gt; Resultado de merge entre tabla temporal (TT) y tabla transaccional (TA): &quot; + </span>
+<span class="nc" id="L587">				&quot;&lt;br&gt; CÃ³digo de operaciÃ³n: &quot; + responseMerge.getCodigoOperacion() +</span>
+<span class="nc" id="L588">				&quot;&lt;br&gt; Mensaje: &quot; + responseMerge.getMensaje() + </span>
+<span class="nc" id="L589">				&quot;&lt;br&gt; Registros insertados: &quot; + responseMerge.getConteoUno() +</span>
+<span class="nc" id="L590">				&quot;&lt;br&gt; Registros no insertados: &quot; + responseMerge.getConteoDos();</span>
+<span class="nc bnc" id="L591" title="All 2 branches missed.">		if(mensaje == null) {</span>
+<span class="nc" id="L592">			String bodyProcesarArchivo = &quot;&lt;br&gt; Resultado de la carga de mensajes de solicitudes de portabilidad a tabla temporal: &lt;br&gt;&lt;br&gt;&quot; + </span>
+					&quot;&lt;div class=\&quot;containertwo\&quot;&gt;&quot;
+					+ &quot;        &lt;p&gt;&quot;
+					+ &quot;            &lt;br&gt;&lt;b&gt; &amp;emsp;Nombre del topico: &quot; + &quot;BAZ.CBS.CAPTACION.PF.OPFIN.PORTASOLICITUD&quot; + &quot;&lt;/b&gt;&lt;br&gt;&quot;
+<span class="nc" id="L596">					+ &quot;            &lt;br&gt;&amp;emsp;&amp;emsp;&amp;emsp; CÃ³digo de operaciÃ³n: &quot; + responseCargaTT.getCodigoOperacion()</span>
+<span class="nc" id="L597">					+ &quot;            &lt;br&gt;&amp;emsp;&amp;emsp;&amp;emsp; Mensaje: &quot; + responseCargaTT.getMensaje()</span>
+<span class="nc" id="L598">					+ &quot;            &lt;br&gt;&amp;emsp;&amp;emsp;&amp;emsp; Detalle mensaje: &quot; + responseCargaTT.getDetalleMensaje()</span>
+					+ &quot;        &lt;/p&gt;&quot;
+					+ &quot;&lt;/div&gt;&quot;;
+<span class="nc" id="L601">			MailHelper.sendMail(propiedades.obtenValorParametro(seccion + &quot;.solicitudes&quot;, &quot;ASUNTO&quot;),</span>
+<span class="nc" id="L602">					propiedades.obtenValorParametro(seccion, &quot;REMITENTE&quot;),</span>
+<span class="nc" id="L603">					propiedades.obtenValorParametro(seccion, &quot;DESTINATARIO&quot;).split(&quot;,&quot;), </span>
+					body + dobleSaltoLinea + bodyTruncarTabla + bodyProcesarArchivo + 
+					bodyEnviarTablaTemporal + tripeSaltoLinea + bodyInformativo,
+					null,
+					null);
+<span class="nc" id="L608">		}</span>
+		else {
+<span class="nc" id="L610">			String mensajeBody = &quot;&lt;br&gt; Resultado de la carga de mensajes de kafka de solicitudes de portabilidad a tabla temporal: &lt;br&gt;&quot; + </span>
+					&quot;&lt;div class=\&quot;containertwo\&quot;&gt;&quot;
+					+ &quot;        &lt;p&gt;&quot;
+					+ &quot;            &lt;br&gt;&lt;b&gt; &amp;emsp;Nombre del topico: &quot; + &quot;BAZ.CBS.CAPTACION.PF.OPFIN.PORTASOLICITUD&quot; + &quot;&lt;/b&gt;&lt;br&gt;&quot;
+					+ &quot;            &lt;b&gt;&amp;emsp;&amp;emsp;&quot; +  mensaje
+					+ &quot;        &lt;/p&gt;&quot;
+					+ &quot;&lt;/div&gt;&quot;;
+<span class="nc" id="L617">			MailHelper.sendMail(propiedades.obtenValorParametro(seccion + &quot;.solicitudes&quot;, &quot;ASUNTO&quot;),</span>
+<span class="nc" id="L618">					propiedades.obtenValorParametro(seccion, &quot;REMITENTE&quot;),</span>
+<span class="nc" id="L619">					propiedades.obtenValorParametro(seccion, &quot;DESTINATARIO&quot;).split(&quot;,&quot;), </span>
+					body + dobleSaltoLinea + bodyTruncarTabla + mensajeBody + 
+					bodyEnviarTablaTemporal + tripeSaltoLinea + bodyInformativo,
+					null,
+					null);
+		}
+<span class="nc" id="L625">	}</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

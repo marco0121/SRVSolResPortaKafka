@@ -1,0 +1,4 @@
+com.baz.adn.configuracion.Propiedades#<init>(Ljava/lang/String;)V
+false
+f1b7524f31d9ff8e6cd975d9d7ab2e4d
+com.baz.adn.configuracion.Propiedades#cargaArchivoProperties(Ljava/lang/String;)V

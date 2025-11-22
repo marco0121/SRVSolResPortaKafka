@@ -1,0 +1,8 @@
+com.baz.captacion.jobs.portabilidad.ctrl.CargaSolicitudesPortaCtrl#logdetalleResponse(Lcom/baz/captacion/jobs/portabilidad/utils/EntResponseBD;)V
+false
+1060394d2c6cced55c1f2aad77d54414
+com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons#escribirMensajeEnLog(Ljava/lang/String;)V
+==
+getConteoDos com.baz.captacion.jobs.portabilidad.utils.EntResponseBD#getConteoDos()I
+getConteoUno com.baz.captacion.jobs.portabilidad.utils.EntResponseBD#getConteoUno()I
+getMensaje com.baz.captacion.jobs.portabilidad.utils.EntResponseBD#getMensaje()Ljava/lang/String;

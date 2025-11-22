@@ -1,0 +1,9 @@
+com.baz.captacion.jobs.portabilidad.service.KafkaConsumerService#consumirMensajes()Ljava/util/List;
+false
+4ea284d873ad3dbf8ef6bf4c25a4db2b
+com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons#escribirMensajeEnLog(Ljava/lang/String;)V
+java.time.Duration#ofSeconds(J)Ljava/time/Duration;
+java.util.ArrayList#<init>()V
+java.util.ArrayList#instance-init#
+==
+!unknownMethod! !unknownMethod!

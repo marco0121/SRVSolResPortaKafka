@@ -1,0 +1,7 @@
+com.baz.captacion.jobs.portabilidad.ctrl.CargaSolicitudesPortaCtrl#inicializaExceptions()Ljava/util/Map;
+false
+b85ac9ed8ea94456fd601f1c806a9e14
+java.util.HashMap#<init>()V
+java.util.HashMap#instance-init#
+==
+put java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;

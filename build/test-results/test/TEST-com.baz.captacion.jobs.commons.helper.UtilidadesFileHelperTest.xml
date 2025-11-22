@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.baz.captacion.jobs.commons.helper.UtilidadesFileHelperTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2025-11-20T21:20:20" hostname="GS3520JDPD01LE" time="0.047">
+  <properties/>
+  <testcase name="testRenombrarArchivoCarpetaIncorrecta()" classname="com.baz.captacion.jobs.commons.helper.UtilidadesFileHelperTest" time="0.017"/>
+  <testcase name="renombrarArchivoExito()" classname="com.baz.captacion.jobs.commons.helper.UtilidadesFileHelperTest" time="0.024"/>
+  <testcase name="buscarArchivoTest()" classname="com.baz.captacion.jobs.commons.helper.UtilidadesFileHelperTest" time="0.003"/>
+  <testcase name="renombrarArchivoExitoCarpetaIncorrecta()" classname="com.baz.captacion.jobs.commons.helper.UtilidadesFileHelperTest" time="0.002"/>
+  <system-out><![CDATA[{"fecha":"2025-11-20 15:20:20,156","Mensaje":"No se encontró ningún archivo .txt en la carpeta especificada.", "Tarea" : "5092" "}
+{"fecha":"2025-11-20 15:20:20,176","Mensaje":"El archivo ha sido renombrado a nuevoNombre", "Tarea" : "5092" "}
+{"fecha":"2025-11-20 15:20:20,188","Mensaje":"Buscando archivo: test", "Tarea" : "5092" "}
+{"fecha":"2025-11-20 15:20:20,193","Mensaje":"La ruta especificada no es una carpeta.", "Tarea" : "5092" "}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

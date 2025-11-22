@@ -1,0 +1,112 @@
+
+Tcom.baz.captacion.jobs.portabilidad.utils.ResponseKafka#toString()Ljava/lang/String;ç
+ÇE:/Users/10050796/Proyectos-Eclipse/SRVSolResPortaKafka/src/main/java/com/baz/captacion/jobs/portabilidad/utils/ResponseKafka.javaB B("1*õ
+1C	 C(0ë
+é
+C3 C(:
+%0java.lang.String"__id*d
+
+__unknown_file (H*F9
+7com.baz.captacion.jobs.portabilidad.utils.ResponseKafka"	
+mensajeå
+â
+C	 C(:
+%1java.lang.String"__concat*5
+C	 C(0)'
+%ResponseKafkaTasasMasivas [ Mensaje: *$
+C3 C(:
+
+%0java.lang.Stringq
+o
+C	 C(J
+%2java.lang.String"__concat*$
+C	 C(:
+
+%1java.lang.String*
+C= C(J
+, Estatus: í
+è
+CM C(T
+%3java.lang.Boolean"__id*d
+
+__unknown_file (H*F9
+7com.baz.captacion.jobs.portabilidad.utils.ResponseKafka"	
+estatus{
+y
+C	 C(T
+%4java.lang.String"__concat*$
+C	 C(J
+
+%2java.lang.String*%
+CM C(T
+
+%3java.lang.Booleanp
+n
+C	 C(c
+%5java.lang.String"__concat*$
+C	 C(T
+
+%4java.lang.String*
+CW C(c
+
+, Topico: ê
+ç
+Cf C(l
+%6java.lang.String"__id*c
+
+__unknown_file (G*E9
+7com.baz.captacion.jobs.portabilidad.utils.ResponseKafka"
+topicoz
+x
+C	 C(l
+%7java.lang.String"__concat*$
+C	 C(c
+
+%5java.lang.String*$
+Cf C(l
+
+%6java.lang.String|
+z
+C	 D(
+%8java.lang.String"__concat*$
+C	 C(l
+
+%7java.lang.String*&
+D D(
+, Total de registros: h
+f
+C	 D(-
+%9java.lang.String"__concat*$
+C	 D(
+
+%8java.lang.String*
+D! D(-
+""|
+z
+C	 D(G
+%10java.lang.String"__concat*$
+C	 D(-
+
+%9java.lang.String*%
+D0 D(G
+, Mensajes enviados: j
+h
+C	 D(]
+%11java.lang.String"__concat*%
+C	 D(G
+
+%10java.lang.String*
+DJ D(]
+""j
+h
+C	 D(d
+%12java.lang.String"__concat*%
+C	 D(]
+
+%11java.lang.String*
+D` D(d
+ ]"%
+C D(e
+
+%12java.lang.StringB;9
+7com.baz.captacion.jobs.portabilidad.utils.ResponseKafkaH

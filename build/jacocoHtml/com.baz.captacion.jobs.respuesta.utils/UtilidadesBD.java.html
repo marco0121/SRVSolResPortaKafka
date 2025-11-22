@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UtilidadesBD.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SRVSolResPortaKafka</a> &gt; <a href="index.source.html" class="el_package">com.baz.captacion.jobs.respuesta.utils</a> &gt; <span class="el_source">UtilidadesBD.java</span></div><h1>UtilidadesBD.java</h1><pre class="source lang-java linenums">package com.baz.captacion.jobs.respuesta.utils;
+
+import java.sql.Array;
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Struct;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import oracle.jdbc.OracleConnection;
+
+import com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons;
+
+/**
+ * 
+ * Descripcion de la clase: Contiene metodos para la conexion de la DB.
+ * 
+ * @author 10050796
+ * 
+ * Fecha: 25/09/2024
+ * 
+ * @version 0.0.1
+ * 
+ */
+public final class UtilidadesBD {
+
+<span class="nc" id="L28">	private static final Logger LOGGER = Logger.getLogger(UtilidadesBD.class.getName());</span>
+
+	/**
+	 * 
+	 * Descripcion del metodo: Constructor vacio para instanciar la clase
+	 * 
+	 */
+	private UtilidadesBD() {
+		super();
+	}
+
+	/**
+	 * Metodo que obtiene una conexion a la base de datos
+	 * 
+	 * @param cadenaConexionOracle Cadena de conexion
+	 * @param usr                  Usuario de la BD
+	 * @param contra               Password de la BD
+	 * @return
+	 * @throws SQLException
+	 */
+	public static Connection obtenerConexionBd(String cadenaConexionOracle, String usr, String contra)
+			throws SQLException {
+
+<span class="nc" id="L51">		return DriverManager.getConnection(cadenaConexionOracle.trim(), usr.trim(), contra.trim());</span>
+
+	}
+
+	/**
+	 * 
+	 * Descripcion del metodo: Metodo que cierra la conexion a la base de datos.
+	 * 
+	 * @author 10050796
+	 * 
+	 * @param conexionBd : Connection
+	 * @param mensajeErrUsuario : String
+	 * 
+	 * @return void
+	 * 
+	 */
+	public static void cerrarConexionBd(Connection conexionBd,	String mensajeErrUsuario) {
+
+		try {
+
+			// Validar que la instancia de Connection no sea null
+<span class="nc bnc" id="L72" title="All 2 branches missed.">			if (conexionBd != null) {</span>
+
+<span class="nc" id="L74">				conexionBd.close();</span>
+
+			}
+
+		} 
+<span class="nc" id="L79">		catch (SQLException e) {</span>
+
+			// Mensaje para identificar el error
+<span class="nc" id="L82">			String detalleMensaje = &quot;No fue posible cerrar la conexiÃ³n a la base de datos: &quot;;</span>
+<span class="nc" id="L83">			UtilidadesCommons.escribirMensajeEnLog(detalleMensaje + mensajeErrUsuario + e); </span>
+<span class="nc" id="L84">			LOGGER.log(Level.SEVERE,Constantes.TIPO_ESTATUS_ERROR,e);</span>
+
+<span class="nc" id="L86">		}</span>
+
+<span class="nc" id="L88">	}</span>
+
+	/**
+	 * 
+	 * Descripcion del metodo: Metodo que crea el SQL Array en base al nombre de la tabla anidada que se
+	 * encuentra definida en BD y la conexion viva de la BD.
+	 * 
+	 * @author 10050796
+	 * 
+	 * @param conexionBd : Connection
+	 * @param arregloObjetosStruct : Struct[]
+	 * @param nombreTipoTablaAnidada : String
+	 * 
+	 * @return Array
+	 * @throws SQLException
+	 * 
+	 */
+	public static Array crearSqlArray(Connection conexionBd, Struct[] arregloObjetosStruct,
+			String nombreTipoTablaAnidada) throws SQLException {
+
+<span class="nc" id="L108">		return ((OracleConnection) conexionBd).createOracleArray(nombreTipoTablaAnidada, arregloObjetosStruct);</span>
+
+	}
+
+	/**
+	 * 
+	 * Descripcion del metodo: Metodo que se encarga de cerrar la instancia de CallableStatement.
+	 * 
+	 * @author 10050796
+	 * 
+	 * @param cs : CallableStatement
+	 * @param mensajeErrUsuario : String
+	 * 
+	 * @return void
+	 * 
+	 */
+	public static void cerrarCallableStatement(CallableStatement cs, String mensajeErrUsuario) {
+
+		try {
+
+<span class="nc bnc" id="L128" title="All 2 branches missed.">			if (cs != null) {</span>
+
+<span class="nc" id="L130">				cs.close();</span>
+
+			}
+
+		} 
+<span class="nc" id="L135">		catch (SQLException e) {</span>
+
+<span class="nc" id="L137">			String detalleMensaje = &quot;No fue posible cerrar la instancia CallableStatement.&quot;;</span>
+<span class="nc" id="L138">			UtilidadesCommons.escribirMensajeEnLog(detalleMensaje + mensajeErrUsuario + e); </span>
+<span class="nc" id="L139">			LOGGER.log(Level.SEVERE,Constantes.TIPO_ESTATUS_ERROR,e);</span>
+
+<span class="nc" id="L141">		}</span>
+
+<span class="nc" id="L143">	}</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

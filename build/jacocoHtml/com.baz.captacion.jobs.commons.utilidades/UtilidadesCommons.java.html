@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UtilidadesCommons.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SRVSolResPortaKafka</a> &gt; <a href="index.source.html" class="el_package">com.baz.captacion.jobs.commons.utilidades</a> &gt; <span class="el_source">UtilidadesCommons.java</span></div><h1>UtilidadesCommons.java</h1><pre class="source lang-java linenums">package com.baz.captacion.jobs.commons.utilidades;
+
+import java.io.File;
+
+import com.bancoazteca.captacion.log.cntrl.LogueoConsola;
+import com.bancoazteca.captacion.log.cntrl.LogueoDetalle;
+
+/**
+ * @author Marco Antonio Lara de la Cruz
+ * @version 0.0.1
+ *
+ */
+public class UtilidadesCommons {
+
+	/**
+	 * Constructor por defecto sin parametros
+	 */
+<span class="fc" id="L18">	UtilidadesCommons() {</span>
+		// Constructor por defecto sin parametros
+<span class="fc" id="L20">	}</span>
+
+	/**
+	 * Convierte el objeto a una cadena
+	 * 
+	 * @param e Excepcion generada
+	 * @return Devuelve la cadena del objeto
+	 */
+	public static String getMessageException(Exception e) {
+
+		// Se valida si la excepcion es null
+<span class="fc bfc" id="L31" title="All 2 branches covered.">		if (e != null) {</span>
+<span class="fc" id="L32">			return e.toString();</span>
+		} 
+		else {
+			// Si la excepcion es null regresa un mensaje por defecto
+<span class="fc" id="L36">			return &quot;La excepcion es null&quot;;</span>
+		}
+	}
+
+	/**
+	 * 
+	 * @param userDir
+	 * @return
+	 */
+	public static String obtenerUserDir(String userDir) {
+		// Validar ruta en que se estÃ¡ ejecutando el jar
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">		if (&quot;/home/rcbatch&quot;.equals(userDir)) {</span>
+<span class="fc" id="L48">			return (userDir + File.separator + &quot;SRVreportedashsolicporta&quot;).replace(&quot;/&quot;, File.separator).trim();</span>
+		} 
+		else {
+			//return &quot;/home/rcbatch/SRVreportedashsolicporta&quot;.replace(&quot;/&quot;, File.separator).trim();
+<span class="nc" id="L52">			return userDir;</span>
+		}
+	}
+
+	/**
+	 * Metodo que escribe en el log el mensaje
+	 * que se pasa como parametro
+	 * 
+	 * @param mensaje Mensaje a escribir
+	 */
+	public static void escribirMensajeEnLog(String mensaje) {
+<span class="fc" id="L63">		LogueoDetalle.logInfo(mensaje);</span>
+<span class="fc" id="L64">		LogueoConsola.logInfo(mensaje);</span>
+<span class="fc" id="L65">	}</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

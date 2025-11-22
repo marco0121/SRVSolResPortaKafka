@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CargaRespuestasPortaMain.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SRVSolResPortaKafka</a> &gt; <a href="index.source.html" class="el_package">com.baz.captacion.jobs.respuesta.main</a> &gt; <span class="el_source">CargaRespuestasPortaMain.java</span></div><h1>CargaRespuestasPortaMain.java</h1><pre class="source lang-java linenums">package com.baz.captacion.jobs.respuesta.main;
+
+import com.baz.captacion.jobs.commons.utilidades.ConstantesCommons;
+import com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons;
+import com.baz.captacion.jobs.respuesta.ctrl.CargaResNormCtrl;
+import com.baz.captacion.jobs.respuesta.ctrl.CargaRespPortaCtrl;
+import com.baz.captacion.jobs.respuesta.utils.Constantes;
+import com.baz.captacion.jobs.respuesta.utils.EntResponse;
+import com.baz.captacion.jobs.respuesta.utils.EntResponseBD;
+import com.baz.captacion.jobs.respuesta.utils.Response;
+
+<span class="nc" id="L12">public class CargaRespuestasPortaMain {</span>
+
+	public static void main(String[] args ) {
+<span class="nc" id="L15">		long tiempoInicio = System.currentTimeMillis();</span>
+
+<span class="nc" id="L17">		String userDir = System.getProperty(&quot;user.dir&quot;);</span>
+<span class="nc" id="L18">		String mensaje = &quot;***** Directorio del usuario: &quot; + userDir + &quot; *****&quot;;</span>
+<span class="nc" id="L19">		userDir = UtilidadesCommons.obtenerUserDir(userDir);</span>
+<span class="nc" id="L20">		System.setProperty(ConstantesCommons.DIR_CONFIG_BASE, userDir);</span>
+<span class="nc" id="L21">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+<span class="nc" id="L22">		mensaje = &quot;***** Directorio modificado: &quot; + userDir + &quot; *****&quot;;</span>
+<span class="nc" id="L23">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+
+<span class="nc" id="L25">		UtilidadesCommons.escribirMensajeEnLog(&quot;***** INICIANDO PROCESO *****&quot;);</span>
+<span class="nc" id="L26">		UtilidadesCommons.escribirMensajeEnLog(&quot;________________________________________________________&quot;);</span>
+
+		// =========================
+		// PROCESO PORTABILIDAD
+		// =========================
+<span class="nc" id="L31">		UtilidadesCommons.escribirMensajeEnLog(&quot;&gt;&gt;&gt; PROCESO PORTABILIDAD DASHBOARD&lt;&lt;&lt;&quot;);</span>
+
+<span class="nc" id="L33">		UtilidadesCommons.escribirMensajeEnLog(&quot;TRUNCAR TABLA TEMPORAL PORTABILIDAD DASHBOARD&quot;);</span>
+<span class="nc" id="L34">		Response responseTruncarPorta = CargaRespPortaCtrl.truncarTabla(Constantes.SP_00001);</span>
+<span class="nc" id="L35">		UtilidadesCommons.escribirMensajeEnLog(&quot;Codigo operacion : &quot; + responseTruncarPorta.getCodigoOperacion());</span>
+<span class="nc" id="L36">		UtilidadesCommons.escribirMensajeEnLog(&quot;Codigo mensaje: &quot; + responseTruncarPorta.getMensaje());</span>
+
+<span class="nc" id="L38">		UtilidadesCommons.escribirMensajeEnLog(&quot;CARGAR TABLA TEMPORAL PORTABILIDAD DASHBOARD&quot;);</span>
+<span class="nc" id="L39">		EntResponse responseCargaTT = CargaRespPortaCtrl.consumer(&quot;BAZ.CBS.CAPTACION.PF.OPFIN.PORTARECEPCION&quot;);</span>
+<span class="nc" id="L40">		UtilidadesCommons.escribirMensajeEnLog(&quot;Codigo operacion: &quot; + responseCargaTT.getCodigoOperacion());</span>
+<span class="nc" id="L41">		UtilidadesCommons.escribirMensajeEnLog(&quot;Tipo mensaje: &quot; + responseCargaTT.getTipoMensaje());</span>
+<span class="nc" id="L42">		UtilidadesCommons.escribirMensajeEnLog(&quot;Mensaje: &quot; + responseCargaTT.getMensaje());</span>
+<span class="nc" id="L43">		UtilidadesCommons.escribirMensajeEnLog(&quot;Detalle mensaje: &quot; + responseCargaTT.getDetalleMensaje());</span>
+
+<span class="nc" id="L45">		UtilidadesCommons.escribirMensajeEnLog(&quot;REALIZAR MERGE DE TT A TA PORTABILIDAD DASHBOARD&quot;);</span>
+<span class="nc" id="L46">		EntResponseBD responseMergePorta = CargaRespPortaCtrl.realizarMergeTabla(Constantes.SP_00005);</span>
+<span class="nc" id="L47">		UtilidadesCommons.escribirMensajeEnLog(&quot;Codigo operacion: &quot; + responseMergePorta.getCodigoOperacion());</span>
+<span class="nc" id="L48">		UtilidadesCommons.escribirMensajeEnLog(&quot;Codigo mensaje: &quot; + responseMergePorta.getMensaje());</span>
+<span class="nc" id="L49">		UtilidadesCommons.escribirMensajeEnLog(&quot;Registros insertados: &quot; + responseMergePorta.getConteoUno());</span>
+
+<span class="nc" id="L51">		UtilidadesCommons.escribirMensajeEnLog(&quot;ENVIANDO EMAIL PORTABILIDAD...&quot;);</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">		if (responseCargaTT.getCodigoOperacion() == Constantes.CERO) {</span>
+<span class="nc" id="L53">			CargaRespPortaCtrl.enviarEmail(responseCargaTT.getMensaje(), responseTruncarPorta, responseCargaTT, responseMergePorta);</span>
+		} else {
+<span class="nc" id="L55">			CargaRespPortaCtrl.enviarEmail(null, responseTruncarPorta, responseCargaTT, responseMergePorta);</span>
+		}
+
+<span class="nc" id="L58">		UtilidadesCommons.escribirMensajeEnLog(&quot;________________________________________________________&quot;);</span>
+
+		// =========================
+		// PROCESO NORMATIVO
+		// =========================
+<span class="nc" id="L63">		UtilidadesCommons.escribirMensajeEnLog(&quot;&gt;&gt;&gt; PROCESO NORMATIVO &lt;&lt;&lt;&quot;);</span>
+
+<span class="nc" id="L65">		UtilidadesCommons.escribirMensajeEnLog(&quot;TRUNCAR TABLA TEMPORAL NORMATIVO&quot;);</span>
+<span class="nc" id="L66">		Response responseTruncarNorm = CargaResNormCtrl.truncarTablaNorm(Constantes.SP_00006);</span>
+<span class="nc" id="L67">		UtilidadesCommons.escribirMensajeEnLog(&quot;Codigo operacion : &quot; + responseTruncarNorm.getCodigoOperacion());</span>
+<span class="nc" id="L68">		UtilidadesCommons.escribirMensajeEnLog(&quot;Codigo mensaje: &quot; + responseTruncarNorm.getMensaje());</span>
+
+<span class="nc" id="L70">		UtilidadesCommons.escribirMensajeEnLog(&quot;CARGAR TABLA TEMPORAL NORMATIVO&quot;);</span>
+<span class="nc" id="L71">		EntResponseBD responseCargaTTNorm = CargaResNormCtrl.cargaTtPortaRep();</span>
+<span class="nc" id="L72">		UtilidadesCommons.escribirMensajeEnLog(&quot;Codigo operacion: &quot; + responseCargaTTNorm.getCodigoOperacion());</span>
+<span class="nc" id="L73">		UtilidadesCommons.escribirMensajeEnLog(&quot;Mensaje: &quot; + responseCargaTTNorm.getMensaje());</span>
+<span class="nc" id="L74">		UtilidadesCommons.escribirMensajeEnLog(&quot;Registros insertados: &quot; + responseCargaTTNorm.getConteoUno());</span>
+<span class="nc" id="L75">		UtilidadesCommons.escribirMensajeEnLog(&quot;Registros no insertados: &quot; + responseCargaTTNorm.getConteoUno());</span>
+		// Confirmar lectura si el SP retorna cÃ³digo de operaciÃ³n 1
+<span class="nc bnc" id="L77" title="All 2 branches missed.">		if (responseCargaTTNorm.getCodigoOperacion() == Constantes.UNO) {</span>
+			// Realizar commit manual de offsets solo en prod
+			// CargaRespPortaCtrl.getConsumer().commitSync();
+			// tilidadesCommons.escribirMensajeEnLog(&quot;Offsets confirmados exitosamente.&quot;);
+<span class="nc" id="L81">			CargaRespPortaCtrl.getConsumer().close();</span>
+<span class="nc" id="L82">			UtilidadesCommons.escribirMensajeEnLog(&quot;Consumer cerrado.&quot;);</span>
+		} else {
+<span class="nc" id="L84">			UtilidadesCommons.escribirMensajeEnLog(&quot;No se confirmaron los offsets ya que ocurrio un error al cargar los registros en la TT Ã³  no existen mensajes en el topico&quot;);</span>
+		}
+
+
+<span class="nc" id="L88">		UtilidadesCommons.escribirMensajeEnLog(&quot;REALIZAR MERGE DE SOL A REP NORMATIVO&quot;);</span>
+<span class="nc" id="L89">		EntResponseBD responseMergeNorm = CargaResNormCtrl.realizarMergeTablaNorm(Constantes.SP_00009);</span>
+<span class="nc" id="L90">		UtilidadesCommons.escribirMensajeEnLog(&quot;Codigo operacion: &quot; + responseMergeNorm.getCodigoOperacion());</span>
+<span class="nc" id="L91">		UtilidadesCommons.escribirMensajeEnLog(&quot;Codigo mensaje: &quot; + responseMergeNorm.getMensaje());</span>
+<span class="nc" id="L92">		UtilidadesCommons.escribirMensajeEnLog(&quot;Registros insertados: &quot; + responseMergeNorm.getConteoUno());</span>
+
+		//    UtilidadesCommons.escribirMensajeEnLog(&quot;ENVIANDO EMAIL NORMATIVO...&quot;);
+		//    if (responseCargaTTNorm.getCodigoOperacion() == Constantes.CERO) 
+		//        CargaSolNormativoCtrl.enviarEmail(responseCargaTTNorm.getMensaje(), responseTruncarNorm, responseCargaTTNorm, responseMergeNorm);
+		//    } else {
+		//        CargaSolNormativoCtrl.enviarEmail(null, responseTruncarNorm, responseCargaTTNorm, responseMergeNorm);
+		//    }
+
+<span class="nc" id="L101">		UtilidadesCommons.escribirMensajeEnLog(&quot;________________________________________________________&quot;);</span>
+<span class="nc" id="L102">		UtilidadesCommons.escribirMensajeEnLog(&quot;***** Fin del proceso *****&quot;);</span>
+
+<span class="nc" id="L104">		long tiempoFin = System.currentTimeMillis();</span>
+<span class="nc" id="L105">		double tiempoEjecucionSegundos = (tiempoFin - tiempoInicio) / Constantes.MIL;</span>
+<span class="nc" id="L106">		UtilidadesCommons.escribirMensajeEnLog(&quot;Tiempo de ejecuciÃ³n: &quot; + tiempoEjecucionSegundos + &quot; segundos&quot;);</span>
+<span class="nc" id="L107">	}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

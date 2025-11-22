@@ -1,0 +1,8 @@
+com.baz.captacion.jobs.portabilidad.main.CargaSolicitudesPortaMain#main([Ljava/lang/String;)V
+false
+932be2e425d0e3cd6183d18b86e27872
+com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons#escribirMensajeEnLog(Ljava/lang/String;)V
+com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons#obtenerUserDir(Ljava/lang/String;)Ljava/lang/String;
+com.baz.captacion.jobs.portabilidad.utils.ProcesoPortabilidadRunner#ejecutarProceso(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+java.lang.System#getProperty(Ljava/lang/String;)Ljava/lang/String;
+java.lang.System#setProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;

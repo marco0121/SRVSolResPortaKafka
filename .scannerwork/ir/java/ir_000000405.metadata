@@ -1,0 +1,8 @@
+com.baz.captacion.jobs.portabilidad.ctrl.CargaSolicitudesPortaCtrl#truncarTabla(Ljava/lang/String;)Lcom/baz/captacion/jobs/commons/model/Response;
+false
+7a57d5e95281b7c060234983f1d564e9
+com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons#escribirMensajeEnLog(Ljava/lang/String;)V
+com.baz.captacion.jobs.portabilidad.dao.CargaSolicitudesPortaDao#truncarTabla(Ljava/lang/String;)Lcom/baz/captacion/jobs/commons/model/Response;
+==
+getCodigoOperacion com.baz.captacion.jobs.commons.model.Response#getCodigoOperacion()I
+getMensaje com.baz.captacion.jobs.commons.model.Response#getMensaje()Ljava/lang/String;

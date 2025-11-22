@@ -1,0 +1,10 @@
+com.baz.captacion.jobs.portabilidad.ctrl.CargaSolicitudesPortaCtrl#realizarMergeTabla(Ljava/lang/String;)Lcom/baz/captacion/jobs/portabilidad/utils/EntResponseBD;
+false
+a8613b82d42956ff9103dbc89734c41c
+com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons#escribirMensajeEnLog(Ljava/lang/String;)V
+com.baz.captacion.jobs.portabilidad.dao.CargaSolicitudesPortaDao#realizarMerge(Ljava/lang/String;)Lcom/baz/captacion/jobs/portabilidad/utils/EntResponseBD;
+==
+getCodigoOperacion com.baz.captacion.jobs.portabilidad.utils.EntResponseBD#getCodigoOperacion()I
+getConteoDos com.baz.captacion.jobs.portabilidad.utils.EntResponseBD#getConteoDos()I
+getConteoUno com.baz.captacion.jobs.portabilidad.utils.EntResponseBD#getConteoUno()I
+getMensaje com.baz.captacion.jobs.portabilidad.utils.EntResponseBD#getMensaje()Ljava/lang/String;

@@ -1,0 +1,7 @@
+com.baz.captacion.jobs.portabilidad.service.KafkaConsumerService#inicializaExceptions()Ljava/util/Map;
+false
+6c7bc041b50f9ed68813898e453721d5
+java.util.HashMap#<init>()V
+java.util.HashMap#instance-init#
+==
+put java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;

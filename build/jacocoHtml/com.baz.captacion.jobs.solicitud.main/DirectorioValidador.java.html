@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DirectorioValidador.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SRVSolResPortaKafka</a> &gt; <a href="index.source.html" class="el_package">com.baz.captacion.jobs.solicitud.main</a> &gt; <span class="el_source">DirectorioValidador.java</span></div><h1>DirectorioValidador.java</h1><pre class="source lang-java linenums">package com.baz.captacion.jobs.solicitud.main;
+
+import java.io.File;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+
+import org.apache.kafka.common.PartitionInfo;
+import org.apache.kafka.common.serialization.StringDeserializer;
+import org.apache.kafka.clients.consumer.KafkaConsumer;
+
+import com.baz.adn.configuracion.Propiedades;
+import com.baz.captacion.jobs.commons.utilidades.ConstantesCommons;
+import com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons;
+import com.baz.captacion.jobs.solicitud.utils.Constantes;
+import com.baz.captacion.jobs.solicitud.utils.UtilidadesBD;
+import com.baz.captacion.jobs.solicitud.ctrl.CargaSolicitudesPortaCtrl;
+import com.baz.captacion.jobs.solicitud.dao.CargaSolicitudesPortaDao;
+
+<span class="nc" id="L23">public class DirectorioValidador {</span>
+
+	public static void main(String[] args ) {
+
+<span class="nc" id="L27">		long tiempoInicio = System.currentTimeMillis();</span>
+
+		// Logs cambio de directorio
+<span class="nc" id="L30">		String userDir = System.getProperty(&quot;user.dir&quot;); </span>
+<span class="nc" id="L31">		String mensaje = &quot;***** Directorio del usuario: &quot; + userDir + &quot; *****&quot;;   </span>
+		// Validar ruta en que se esta ejecutando el jar
+<span class="nc" id="L33">		userDir = UtilidadesCommons.obtenerUserDir(userDir);</span>
+		// Setear en jboss.server.base.dir el directorio base de ejecucion
+<span class="nc" id="L35">		System.setProperty(ConstantesCommons.DIR_CONFIG_BASE, userDir);</span>
+		// Log de verificacion de directorio cambiado
+<span class="nc" id="L37">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+<span class="nc" id="L38">		mensaje = &quot;***** Directorio modificado: &quot; + userDir + &quot; *****&quot; ;  </span>
+<span class="nc" id="L39">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+
+		// Inicia proceso
+<span class="nc" id="L42">		mensaje = &quot;***** INICIANDO PROCESO *****&quot;;  </span>
+<span class="nc" id="L43">		UtilidadesCommons.escribirMensajeEnLog(mensaje); </span>
+
+		// Crear una instancia de Propiedades
+<span class="nc" id="L46">		Propiedades properties = new Propiedades();</span>
+
+<span class="nc" id="L48">		Connection conexion = null;</span>
+<span class="nc" id="L49">		String cadenaConexionBD = null;</span>
+<span class="nc" id="L50">		String usuarioBD = null;</span>
+<span class="nc" id="L51">		String contraseniaBD = null;</span>
+<span class="nc" id="L52">		UtilidadesCommons.escribirMensajeEnLog(&quot;PRUEBA DE CONEXION A BD PARA TABLA DE PORTABILIDAD&quot;);</span>
+		try {
+<span class="nc" id="L54">			cadenaConexionBD = properties.obtenValorParametro(</span>
+					Constantes.PROPERTIES_SECCION_BASE_DATOS, 
+					Constantes.CONEXIONBD);
+<span class="nc" id="L57">			usuarioBD = properties.obtenValorParametro(</span>
+					Constantes.PROPERTIES_SECCION_BASE_DATOS, 
+					Constantes.USUARIOBD);
+<span class="nc" id="L60">			contraseniaBD = properties.obtenValorParametro(</span>
+					Constantes.PROPERTIES_SECCION_BASE_DATOS, 
+					Constantes.CONTRASENIABD);
+		} 
+<span class="nc" id="L64">		catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L65">			String mensajeError = &quot;OcurriÃ³ un problema al obtener propiedades de conexion: &quot; + e.getMessage();</span>
+<span class="nc" id="L66">			UtilidadesCommons.escribirMensajeEnLog(mensajeError);</span>
+<span class="nc" id="L67">		}</span>
+
+		try {
+<span class="nc" id="L70">			conexion = DriverManager.getConnection(cadenaConexionBD, usuarioBD, contraseniaBD);</span>
+<span class="nc bnc" id="L71" title="All 2 branches missed.">			if(!conexion.isClosed()) {</span>
+<span class="nc" id="L72">				UtilidadesCommons.escribirMensajeEnLog(&quot;Conexion establecida con exito&quot;);</span>
+			} 
+			else {
+<span class="nc" id="L75">				UtilidadesCommons.escribirMensajeEnLog(&quot;No se pudo establecer la conexiÃ³n: &quot; + conexion.toString());</span>
+			}
+		} 
+<span class="nc" id="L78">		catch (SQLException e) {</span>
+<span class="nc" id="L79">			UtilidadesCommons.escribirMensajeEnLog(&quot;Error al intentar conectar: &quot; + e.getMessage());</span>
+		} 
+		finally {
+<span class="nc bnc" id="L82" title="All 2 branches missed.">			if (conexion != null) {</span>
+<span class="nc" id="L83">				UtilidadesBD.cerrarConexionBd(conexion, null);</span>
+			}
+		}
+
+<span class="nc" id="L87">		UtilidadesCommons.escribirMensajeEnLog(&quot;PRUEBA DE CONEXION A BD PARA TABLA DE PARAMETROS&quot;);</span>
+		try {
+<span class="nc" id="L89">			cadenaConexionBD = properties.obtenValorParametro(</span>
+					Constantes.PROPERTIES_SECCION_BASE_DATOS, 
+					Constantes.CONEXIONBD_PARAMETROS);
+<span class="nc" id="L92">			usuarioBD = properties.obtenValorParametro(</span>
+					Constantes.PROPERTIES_SECCION_BASE_DATOS, 
+					Constantes.USUARIOBD_PARAMETROS);
+<span class="nc" id="L95">			contraseniaBD = properties.obtenValorParametro(</span>
+					Constantes.PROPERTIES_SECCION_BASE_DATOS, 
+					Constantes.CONTRASENIABD_PARAMETROS);
+		} 
+<span class="nc" id="L99">		catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L100">			String mensajeError = &quot;OcurriÃ³ un problema al obtener propiedades de conexion: &quot; + e.getMessage();</span>
+<span class="nc" id="L101">			UtilidadesCommons.escribirMensajeEnLog(mensajeError);</span>
+<span class="nc" id="L102">		}</span>
+
+		try {
+<span class="nc" id="L105">			conexion = DriverManager.getConnection(cadenaConexionBD, usuarioBD, contraseniaBD);</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">			if(!conexion.isClosed()) {</span>
+<span class="nc" id="L107">				UtilidadesCommons.escribirMensajeEnLog(&quot;Conexion establecida con exito&quot;);</span>
+			} 
+			else {
+<span class="nc" id="L110">				UtilidadesCommons.escribirMensajeEnLog(&quot;No se pudo establecer la conexiÃ³n: &quot; + conexion.toString());</span>
+			}
+		} 
+<span class="nc" id="L113">		catch (SQLException e) {</span>
+<span class="nc" id="L114">			UtilidadesCommons.escribirMensajeEnLog(&quot;Error al intentar conectar: &quot; + e.getMessage());</span>
+		} 
+		finally {
+<span class="nc bnc" id="L117" title="All 2 branches missed.">			if (conexion != null) {</span>
+<span class="nc" id="L118">				UtilidadesBD.cerrarConexionBd(conexion, null);</span>
+			}
+		}
+		
+<span class="nc" id="L122">		UtilidadesCommons.escribirMensajeEnLog(&quot;PRUEBA DE CONEXION A TOPICOS&quot;);</span>
+<span class="nc" id="L123">		listarTopicosDisponibles();</span>
+
+<span class="nc" id="L125">		mensaje = &quot;***** Fin del proceso *****&quot;;	</span>
+<span class="nc" id="L126">		UtilidadesCommons.escribirMensajeEnLog(mensaje);</span>
+
+<span class="nc" id="L128">		long tiempoFin = System.currentTimeMillis();</span>
+<span class="nc" id="L129">		long tiempoEjecucionMillis = tiempoFin - tiempoInicio;</span>
+<span class="nc" id="L130">		double tiempoEjecucionSegundos = tiempoEjecucionMillis / Constantes.MIL;</span>
+<span class="nc" id="L131">		UtilidadesCommons.escribirMensajeEnLog(&quot;Tiempo de ejecuciÃ³n: &quot; + tiempoEjecucionSegundos + &quot; segundos&quot;);</span>
+<span class="nc" id="L132">	}</span>
+	
+	public static void listarTopicosDisponibles() {
+<span class="nc" id="L135">		Properties props = new Properties();</span>
+<span class="nc" id="L136">		Propiedades properties = new Propiedades();</span>
+		// Obtener la carpeta superior del directorio base
+<span class="nc" id="L138">		String basePath = System.getProperty(Constantes.DIR_CONFIG_BASE);</span>
+<span class="nc" id="L139">		File baseDir = new File(basePath);</span>
+<span class="nc" id="L140">		String parentPath = baseDir + &quot;/config/resources/&quot;;</span>
+<span class="nc" id="L141">		parentPath = parentPath.replace(&quot;/&quot;, File.separator);</span>
+		
+<span class="nc" id="L143">		String brokers = null;</span>
+<span class="nc" id="L144">		String clientId = null;</span>
+<span class="nc" id="L145">		String groupId = null;</span>
+<span class="nc" id="L146">		boolean banderaProperties = false;</span>
+		
+		try {
+<span class="nc" id="L149">			brokers = CargaSolicitudesPortaDao.realizarConsultaParametros(&quot;FQDN_BROKERS_KAFKA_PORTABILIDAD&quot;).get(0);</span>
+<span class="nc" id="L150">			clientId = CargaSolicitudesPortaDao.realizarConsultaParametros(&quot;CLIENT_ID_PORTABILIDAD&quot;).get(0);</span>
+<span class="nc" id="L151">			groupId = CargaSolicitudesPortaDao.realizarConsultaParametros(&quot;GROUP_ID_PORTABILIDAD&quot;).get(0);</span>
+		}
+<span class="nc" id="L153">		catch(IndexOutOfBoundsException e) {</span>
+<span class="nc" id="L154">			UtilidadesCommons.escribirMensajeEnLog(&quot;No se encontro informacion en la tabla de parametros&quot;);</span>
+<span class="nc" id="L155">			banderaProperties = true;</span>
+<span class="nc" id="L156">		}</span>
+
+<span class="nc bnc" id="L158" title="All 2 branches missed.">		if(brokers == null) {</span>
+<span class="nc" id="L159">			brokers = properties.obtenValorParametro(</span>
+					Constantes.SECCION_KAFKA, 
+					Constantes.BROKERS);
+		}
+<span class="nc bnc" id="L163" title="All 2 branches missed.">		if(clientId == null) {</span>
+<span class="nc" id="L164">			clientId = properties.obtenValorParametro(</span>
+					Constantes.SECCION_KAFKA, 
+					Constantes.CLIENTID);
+		}
+<span class="nc bnc" id="L168" title="All 2 branches missed.">		if(groupId == null) {</span>
+<span class="nc" id="L169">			groupId = properties.obtenValorParametro(</span>
+					Constantes.SECCION_KAFKA, 
+					Constantes.GROUPID);
+		}
+		
+<span class="nc bnc" id="L174" title="All 2 branches missed.">		if(banderaProperties) {</span>
+<span class="nc" id="L175">			UtilidadesCommons.escribirMensajeEnLog(&quot;Datos de configuracion kafka properties: &quot;);</span>
+<span class="nc" id="L176">			UtilidadesCommons.escribirMensajeEnLog(brokers);</span>
+<span class="nc" id="L177">			UtilidadesCommons.escribirMensajeEnLog(clientId);</span>
+<span class="nc" id="L178">			UtilidadesCommons.escribirMensajeEnLog(groupId);</span>
+		}
+
+<span class="nc" id="L181">		props.put(&quot;bootstrap.servers&quot;, brokers);</span>
+<span class="nc" id="L182">		props.put(&quot;key.deserializer&quot;, StringDeserializer.class.getName());</span>
+<span class="nc" id="L183">		props.put(&quot;value.deserializer&quot;, StringDeserializer.class.getName());</span>
+<span class="nc" id="L184">		props.put(&quot;group.id&quot;, groupId);</span>
+<span class="nc" id="L185">		props.put(&quot;auto.offset.reset&quot;, &quot;earliest&quot;);</span>
+<span class="nc" id="L186">		props.put(&quot;enable.auto.commit&quot;, &quot;false&quot;);</span>
+<span class="nc" id="L187">		props.put(&quot;security.protocol&quot;, &quot;SSL&quot;);</span>
+<span class="nc" id="L188">		props.put(&quot;sasl.mechanism&quot;, &quot;SASL_SSL&quot;);</span>
+<span class="nc" id="L189">		props.put(&quot;ssl.truststore.location&quot;, parentPath + &quot;SISTEMASCENTRALES.truststore.jks&quot;);</span>
+<span class="nc" id="L190">		props.put(&quot;ssl.truststore.password&quot;, &quot;SISTEMASCENTRALES&quot;);</span>
+<span class="nc" id="L191">		props.put(&quot;ssl.keystore.location&quot;, parentPath + &quot;SISTEMASCENTRALES.keystore.jks&quot;);</span>
+<span class="nc" id="L192">		props.put(&quot;ssl.keystore.password&quot;, &quot;SISTEMASCENTRALESkey&quot;);</span>
+<span class="nc" id="L193">		props.put(&quot;ssl.key.password&quot;, &quot;SISTEMASCENTRALESkey&quot;);</span>
+<span class="nc" id="L194">		props.put(&quot;ssl.endpoint.identification.algorithm&quot;, &quot;&quot;);</span>
+<span class="nc" id="L195">		props.put(&quot;client.id&quot;, clientId);</span>
+
+<span class="nc" id="L197">        try (KafkaConsumer&lt;String, String&gt; consumer = new KafkaConsumer&lt;&gt;(props)) {</span>
+<span class="nc" id="L198">            Map&lt;String, List&lt;PartitionInfo&gt;&gt; topics = consumer.listTopics();</span>
+<span class="nc" id="L199">            UtilidadesCommons.escribirMensajeEnLog(&quot;TÃ³picos disponibles en el clÃºster:&quot;);</span>
+<span class="nc bnc" id="L200" title="All 2 branches missed.">            for (String topic : topics.keySet()) {</span>
+<span class="nc" id="L201">            	UtilidadesCommons.escribirMensajeEnLog(&quot;- &quot; + topic);</span>
+<span class="nc" id="L202">            }</span>
+<span class="nc" id="L203">            UtilidadesCommons.escribirMensajeEnLog(&quot;Iniciando consumo del topico: BAZ.CBS.CAPTACION.PF.OPFIN.PORTASOLICITUD&quot;);</span>
+<span class="nc" id="L204">            List&lt;String&gt; lista = CargaSolicitudesPortaCtrl.consumirMensaje(consumer, &quot;BAZ.CBS.CAPTACION.PF.OPFIN.PORTASOLICITUD&quot;);</span>
+<span class="nc bnc" id="L205" title="All 2 branches missed.">            if(lista.isEmpty()) {</span>
+<span class="nc" id="L206">            	UtilidadesCommons.escribirMensajeEnLog(&quot;No hay mensajes en el topico o no se tiene acceso&quot;);</span>
+            }
+            else {
+<span class="nc" id="L209">            	UtilidadesCommons.escribirMensajeEnLog(&quot;Numero de mensajes recividos: &quot; + lista.size());</span>
+            }
+<span class="nc" id="L211">        } catch (Exception e) {</span>
+<span class="nc" id="L212">        	UtilidadesCommons.escribirMensajeEnLog(&quot;Error al listar los tÃ³picos: &quot; + e.getMessage());</span>
+<span class="nc" id="L213">        }</span>
+<span class="nc" id="L214">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

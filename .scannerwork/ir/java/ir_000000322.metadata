@@ -1,0 +1,5 @@
+com.baz.captacion.jobs.portabilidad.helper.ProcesarMensajesHelper#obtenerCaracteresNumericos(Ljava/lang/String;)Ljava/lang/String;
+false
+57586bb2425c255c187eecab67808652
+java.util.regex.Matcher#replaceAll(Ljava/lang/String;)Ljava/lang/String;
+java.util.regex.Pattern#matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;

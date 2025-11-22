@@ -1,0 +1,19 @@
+com.baz.captacion.jobs.portabilidad.utils.ProcesoPortabilidadRunner#ejecutarProceso(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+false
+425f0e236ee0f8b7483fab460a1a9b3c
+com.baz.captacion.jobs.commons.utilidades.UtilidadesCommons#escribirMensajeEnLog(Ljava/lang/String;)V
+com.baz.captacion.jobs.portabilidad.ctrl.CargaSolicitudesPortaCtrl#consumer(Ljava/lang/String;)Lcom/baz/captacion/jobs/portabilidad/utils/EntResponse;
+com.baz.captacion.jobs.portabilidad.ctrl.CargaSolicitudesPortaCtrl#realizarMergeTabla(Ljava/lang/String;)Lcom/baz/captacion/jobs/portabilidad/utils/EntResponseBD;
+com.baz.captacion.jobs.portabilidad.ctrl.CargaSolicitudesPortaCtrl#truncarTabla(Ljava/lang/String;)Lcom/baz/captacion/jobs/commons/model/Response;
+java.lang.System#currentTimeMillis()J
+==
+getCodigoOperacion com.baz.captacion.jobs.commons.model.Response#getCodigoOperacion()I
+getCodigoOperacion com.baz.captacion.jobs.portabilidad.utils.EntResponse#getCodigoOperacion()I
+getCodigoOperacion com.baz.captacion.jobs.portabilidad.utils.EntResponseBD#getCodigoOperacion()I
+getConteoDos com.baz.captacion.jobs.portabilidad.utils.EntResponseBD#getConteoDos()I
+getConteoUno com.baz.captacion.jobs.portabilidad.utils.EntResponseBD#getConteoUno()I
+getDetalleMensaje com.baz.captacion.jobs.portabilidad.utils.EntResponse#getDetalleMensaje()Ljava/lang/String;
+getMensaje com.baz.captacion.jobs.commons.model.Response#getMensaje()Ljava/lang/String;
+getMensaje com.baz.captacion.jobs.portabilidad.utils.EntResponse#getMensaje()Ljava/lang/String;
+getMensaje com.baz.captacion.jobs.portabilidad.utils.EntResponseBD#getMensaje()Ljava/lang/String;
+getTipoMensaje com.baz.captacion.jobs.portabilidad.utils.EntResponse#getTipoMensaje()Ljava/lang/String;
